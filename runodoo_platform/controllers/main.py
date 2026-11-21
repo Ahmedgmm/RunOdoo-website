@@ -12,6 +12,9 @@ from ..models.platform_api import PlatformError, verify
 _logger = logging.getLogger(__name__)
 HOOK_PATH = '/runodoo/hooks'
 MAX_HOOK_BODY = 256 * 1024
+# /my/platform/github: the guide's steps (short names for the progress bar)
+GUIDE_STEP_NAMES = ['Why GitHub?', 'Free account', 'Repository', 'Your modules', 'Connect']
+GUIDE_STEPS = len(GUIDE_STEP_NAMES)
 
 
 class RunodooPortal(http.Controller):
@@ -46,6 +49,26 @@ class RunodooPortal(http.Controller):
             'trial_days': request.env['runodoo.platform.api'].sudo()._int_param('trial_days', 15),
             # an active subscription keeps its own discount; new ones get the current offer
             'discount': active.discount if active else request.env['runodoo.platform.api'].sudo()._discount(),
+        })
+
+    @http.route('/my/platform/github', type='http', auth='user', website=True)
+    def github_guide(self, step='1', **kw):
+        """Step-by-step help from a paid plan to a connected GitHub account with a repository (5 steps,
+        ?step=N). Only while the sign-up link is live and the account is not connected yet."""
+        partner = self._partner()
+        if request.env['runodoo.platform.api'].sudo()._configured():
+            partner._oh_sync()
+        if partner.oh_account_id or not partner._oh_live_invite():
+            return request.redirect('/my/platform')
+        try:
+            step = min(max(int(step), 1), GUIDE_STEPS)
+        except (TypeError, ValueError):
+            step = 1
+        subscription = request.env['runodoo.subscription'].sudo().search(
+            [('partner_id', '=', partner.id), ('state', 'in', ('active', 'past_due'))], limit=1)
+        return request.render('runodoo_platform.portal_platform_github', {
+            'page_name': 'runodoo_platform_github', 'partner': partner, 'subscription': subscription,
+            'step': step, 'steps': GUIDE_STEP_NAMES,
         })
 
     @http.route('/my/platform/open', type='http', auth='user', website=True, methods=['POST'])

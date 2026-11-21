@@ -1,5 +1,6 @@
 import json
 import time
+from datetime import datetime, timedelta
 from unittest.mock import patch
 
 from odoo.tests import HttpCase, TransactionCase, tagged
@@ -191,6 +192,50 @@ class TestHooks(HttpCase):
         self.assertIn('action="https://panel.test/sso"', r.text)
         self.assertIn('name="token" value="tok123"', r.text)
         self.assertNotIn('tok123', r.url)
+
+    def test_github_guide(self):
+        """Paid plan + live sign-up link: /my/platform's hero opens the guide; its last step posts the connect form.
+        Connected already, or no live link: back to /my/platform."""
+        user = self.env['res.users'].create({'name': 'Portal G', 'login': 'portal_g', 'password': 'portal_g_pw1',
+                                             'email': 'g@example.com',
+                                             'group_ids': [(6, 0, [self.env.ref('base.group_portal').id])]})
+        partner = user.partner_id
+        plan = self.env['product.product'].create({
+            'name': 'Starter G', 'type': 'service', 'list_price': 0, 'oh_plan': 'starter', 'oh_period': 'month'})
+        fake = FakePlatform()
+        with patch(API, side_effect=fake):
+            sub = self.env['runodoo.subscription'].create({'partner_id': partner.id, 'product_id': plan.id})
+            sub.action_start()
+            self.assertFalse(sub._open_invoice(), "0.00 invoice is paid at once")
+            partner.write({'oh_signup_url': 'https://panel.test/signup?code=g1',
+                           'oh_signup_expires': datetime.now() + timedelta(days=3)})
+            self.authenticate('portal_g', 'portal_g_pw1')
+            page = self.url_open('/my/platform')
+            self.assertIn('href="/my/platform/github"', page.text)
+            r = self.url_open('/my/platform/github')
+            self.assertEqual(r.status_code, 200)
+            self.assertIn('Why do I need GitHub?', r.text)
+            self.assertIn('?step=3', r.text)                                   # "I already have an account"
+            self.assertNotIn('action="/my/platform/connect"', r.text)
+            for step, text in ((2, 'github.com/signup'), (3, 'github.com/new'), (4, 'Upload files'),
+                               (99, 'Connect GitHub to Run Odoo'), ('x', 'Why do I need GitHub?')):
+                self.assertIn(text, self.url_open(f'/my/platform/github?step={step}').text, step)
+            r = self.url_open('/my/platform/github?step=5')
+            self.assertIn('action="/my/platform/connect"', r.text)
+            self.assertIn('AGTech Odoo Host', r.text)
+            csrf = r.text.split('action="/my/platform/connect"')[1].split('name="csrf_token" value="')[1].split('"')[0]
+            r = self.url_open('/my/platform/connect', data={'csrf_token': csrf}, allow_redirects=False)
+            self.assertEqual(r.headers['Location'], 'https://panel.test/signup?code=g1')
+            # link expired → no guide
+            partner.oh_signup_expires = datetime.now() - timedelta(minutes=1)
+            r = self.url_open('/my/platform/github', allow_redirects=False)
+            self.assertIn(r.status_code, (302, 303))
+            self.assertTrue(r.headers['Location'].endswith('/my/platform'), r.headers['Location'])
+            # connected → no guide
+            partner.write({'oh_signup_expires': datetime.now() + timedelta(days=3), 'oh_account_id': 42})
+            r = self.url_open('/my/platform/github?step=5', allow_redirects=False)
+            self.assertIn(r.status_code, (302, 303))
+            self.assertTrue(r.headers['Location'].endswith('/my/platform'), r.headers['Location'])
 
     def test_chosen_plan_waits_for_its_invoice(self):
         """A buyer without an account picks a plan: no trial around it; the sign-up link comes once it is paid."""

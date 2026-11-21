@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="portal_breadcrumbs_platform_github" inherit_id="portal.portal_breadcrumbs">
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <t t-if="page_name == 'runodoo_platform_github'">
+                <li class="breadcrumb-item"><a href="/my/platform">Hosting</a></li>
+                <li class="breadcrumb-item active">Connect GitHub</li>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- /my/platform/github: from a paid plan to a connected GitHub account with a repository (5 steps, ?step=N).
+         Plain links, no JS. -->
+    <template id="portal_platform_github" name="Run Odoo: connect GitHub guide">
+        <t t-call="portal.portal_layout">
+            <t t-set="o_portal_fullwidth_alert" t-value="False"/>
+            <t t-set="last" t-value="len(steps)"/>
+            <div class="ro-acct ro-gh o_runodoo_github">
+                <!-- ===== hero: step title + progress ===== -->
+                <section class="ro-acct-hero ro-gh-hero">
+                    <span class="ro-acct-eyebrow">Connect GitHub · step <t t-out="step"/> of <t t-out="last"/></span>
+                    <t t-if="step == 1">
+                        <h1>Why do I need GitHub?</h1>
+                        <p>Short answer: it's where your Odoo code lives, and it's free.</p>
+                    </t>
+                    <t t-elif="step == 2">
+                        <h1>Create a free GitHub account</h1>
+                        <p>It takes about two minutes. The free plan is all you need.</p>
+                    </t>
+                    <t t-elif="step == 3">
+                        <h1>Create a private repository</h1>
+                        <p>A repository is the online folder for your Odoo modules. One per project.</p>
+                    </t>
+                    <t t-elif="step == 4">
+                        <h1>Upload your modules</h1>
+                        <p>Drag your module folders into the repository, right in your browser.</p>
+                    </t>
+                    <t t-else="">
+                        <h1>Connect GitHub to Run Odoo</h1>
+                        <p>Here's what happens after you click the button, so nothing surprises you.</p>
+                    </t>
+
+                    <div class="ro-gh-bar" role="progressbar" aria-valuemin="1" t-att-aria-valuemax="last"
+                         t-att-aria-valuenow="step" t-attf-aria-label="Step #{step} of #{last}">
+                        <i t-attf-style="width: #{round(100.0 * step / last)}%"/>
+                    </div>
+                    <ol class="ro-gh-track">
+                        <li t-foreach="steps" t-as="name"
+                            t-attf-class="#{'is-done' if name_index + 1 &lt; step else ('is-now' if name_index + 1 == step else '')}">
+                            <a t-attf-href="/my/platform/github?step=#{name_index + 1}"
+                               t-att-aria-current="'step' if name_index + 1 == step else None">
+                                <span class="ro-gh-num" t-out="name_index + 1"/><span class="ro-gh-name" t-out="name"/>
+                            </a>
+                        </li>
+                    </ol>
+                </section>
+
+                <!-- ===== the step ===== -->
+                <section class="ro-acct-card ro-gh-card">
+                    <div class="ro-gh-body">
+                        <!-- 1. why -->
+                        <t t-if="step == 1">
+                            <ul class="ro-gh-why">
+                                <li><b>Your modules live there.</b> A GitHub repository is an online folder for your
+                                    Odoo modules.</li>
+                                <li><b>Save a change, it goes live.</b> Every time you upload a change, Run Odoo builds
+                                    and deploys it by itself.</li>
+                                <li><b>Nothing gets lost.</b> GitHub keeps every version, so you can always go back.</li>
+                                <li><b>Free, and no git needed.</b> You upload files in your browser, like attaching
+                                    them to an e-mail.</li>
+                            </ul>
+                            <div class="ro-gh-note">🔒 We only read the repositories you choose. Everything else on
+                                your GitHub account stays yours alone.</div>
+                        </t>
+                        <!-- 2. account -->
+                        <t t-elif="step == 2">
+                            <ol class="ro-acct-next">
+                                <li>Open the GitHub sign-up page (it opens in a new tab, keep this one open).</li>
+                                <li>Enter your e-mail, a password and a username.</li>
+                                <li>Confirm your e-mail: GitHub sends you a code.</li>
+                                <li>If GitHub asks about a plan, choose <b>Free</b>. That's all you need.</li>
+                            </ol>
+                            <a class="ro-acct-btn ro-acct-btn-ink ro-gh-ext" href="https://github.com/signup"
+                               target="_blank" rel="noopener noreferrer">Open GitHub sign-up ↗</a>
+                        </t>
+                        <!-- 3. repository -->
+                        <t t-elif="step == 3">
+                            <ol class="ro-acct-next">
+                                <li>Open the new-repository page (signed in to GitHub).</li>
+                                <li>Repository name: something short, like <code>my-odoo</code>.</li>
+                                <li>Choose <b>Private</b>, so only you can see your code.</li>
+                                <li>Tick <b>Add a README file</b>.</li>
+                                <li>Click <b>Create repository</b>.</li>
+                            </ol>
+                            <a class="ro-acct-btn ro-acct-btn-ink ro-gh-ext" href="https://github.com/new"
+                               target="_blank" rel="noopener noreferrer">Open “New repository” ↗</a>
+                        </t>
+                        <!-- 4. upload -->
+                        <t t-elif="step == 4">
+                            <ol class="ro-acct-next">
+                                <li><b>Unzip first.</b> GitHub doesn't unpack zip files: upload the folders, not the
+                                    <code>.zip</code>.</li>
+                                <li>In your repository, click <b>Add file → Upload files</b>.</li>
+                                <li>Drag in your module folders. Each one has a <code>__manifest__.py</code> file and
+                                    sits at the top of the repository, not inside another folder.</li>
+                                <li>Click <b>Commit changes</b> at the bottom.</li>
+                            </ol>
+                            <div class="ro-gh-note ro-gh-note-soft">More than 100 files? Upload a few folders at a time.</div>
+                            <div class="ro-gh-note ro-gh-note-soft">No modules yet? Skip this step: the README is
+                                enough to start. You can add modules any time.</div>
+                            <div class="ro-gh-tip">
+                                <b>Updating later</b>
+                                Upload the changed files the same way. Raise the <code>version</code> in
+                                <code>__manifest__.py</code> (for example 1.0 → 1.1) so Odoo upgrades the module.
+                            </div>
+                        </t>
+                        <!-- 5. connect -->
+                        <t t-else="">
+                            <ol class="ro-acct-next">
+                                <li>GitHub asks you to authorize <b>AGTech Odoo Host</b>: that's us. Click
+                                    <b>Authorize</b>.</li>
+                                <li>Your control panel opens. Click <b>New project → Connect repositories</b>.</li>
+                                <li>On GitHub, choose <b>Only select repositories</b>, pick your repository, then
+                                    <b>Install</b>.</li>
+                                <li>Back in the control panel, pick your Odoo version yourself (not “Detect”), keep
+                                    the branch <code>main</code>, and click <b>Deploy</b>.</li>
+                            </ol>
+                            <form class="ro-gh-connect" action="/my/platform/connect" method="post">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <button type="submit" class="ro-acct-btn ro-acct-btn-blue">Connect GitHub →</button>
+                                <span class="ro-acct-muted">The first build takes a few minutes.</span>
+                            </form>
+                        </t>
+                    </div>
+
+                    <!-- ===== mock screens (drawn in CSS, not real GitHub screenshots) ===== -->
+                    <div class="ro-gh-visual" aria-hidden="true">
+                        <div t-if="step == 1" class="ro-gh-flow">
+                            <div><span>📁</span><b>Your modules</b></div>
+                            <div><span>☁️</span><b>GitHub repository</b></div>
+                            <div><span>⚙️</span><b>Run Odoo builds</b></div>
+                            <div class="is-end"><span>🚀</span><b>Your Odoo online</b></div>
+                        </div>
+                        <div t-elif="step == 2" class="ro-gh-mock">
+                            <div class="ro-gh-mock-top"><i/><i/><i/><span>github.com/signup</span></div>
+                            <div class="ro-gh-mock-body">
+                                <div class="ro-gh-mock-title">Create your account</div>
+                                <div class="ro-gh-field"><label>Email</label><div>you@yourcompany.com</div></div>
+                                <div class="ro-gh-field"><label>Password</label><div>••••••••••</div></div>
+                                <div class="ro-gh-field"><label>Username</label><div>yourcompany</div></div>
+                                <div class="ro-gh-mbtn is-hl">Continue</div>
+                            </div>
+                        </div>
+                        <div t-elif="step == 3" class="ro-gh-mock">
+                            <div class="ro-gh-mock-top"><i/><i/><i/><span>github.com/new</span></div>
+                            <div class="ro-gh-mock-body">
+                                <div class="ro-gh-mock-title">Create a new repository</div>
+                                <div class="ro-gh-field"><label>Repository name</label><div class="is-hl">my-odoo</div></div>
+                                <div class="ro-gh-radio"><i/> Public</div>
+                                <div class="ro-gh-radio is-on is-hl"><i/> <b>Private</b></div>
+                                <div class="ro-gh-check is-on is-hl"><i/> Add a README file</div>
+                                <div class="ro-gh-mbtn is-hl">Create repository</div>
+                            </div>
+                        </div>
+                        <div t-elif="step == 4" class="ro-gh-mock">
+                            <div class="ro-gh-mock-top"><i/><i/><i/><span>github.com/you/my-odoo</span></div>
+                            <div class="ro-gh-mock-body">
+                                <div class="ro-gh-repo-head">
+                                    <b>my-odoo</b>
+                                    <div class="ro-gh-menu">
+                                        <div class="ro-gh-mbtn ro-gh-mbtn-line">Add file ▾</div>
+                                        <ul>
+                                            <li>Create new file</li>
+                                            <li class="is-hl">Upload files</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <ul class="ro-gh-tree">
+                                    <li>📄 README.md</li>
+                                    <li class="is-new">📁 my_sales_module</li>
+                                    <li class="is-new">📁 my_reports</li>
+                                </ul>
+                                <div class="ro-gh-drop">Drag folders here</div>
+                                <div class="ro-gh-mbtn is-hl">Commit changes</div>
+                            </div>
+                        </div>
+                        <div t-else="" class="ro-gh-mock">
+                            <div class="ro-gh-mock-top"><i/><i/><i/><span>github.com</span></div>
+                            <div class="ro-gh-mock-body">
+                                <div class="ro-gh-mock-title">Install AGTech Odoo Host</div>
+                                <div class="ro-gh-radio"><i/> All repositories</div>
+                                <div class="ro-gh-radio is-on is-hl"><i/> <b>Only select repositories</b></div>
+                                <div class="ro-gh-field"><div class="is-hl">📁 you/my-odoo</div></div>
+                                <div class="ro-gh-mbtn is-hl">Install</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ===== Back / Next ===== -->
+                <nav class="ro-gh-nav" aria-label="Guide steps">
+                    <a t-if="step == 1" href="/my/platform" class="ro-acct-btn ro-acct-btn-line">← Hosting</a>
+                    <a t-else="" t-attf-href="/my/platform/github?step=#{step - 1}"
+                       class="ro-acct-btn ro-acct-btn-line">← Back</a>
+                    <div class="ro-gh-nav-next">
+                        <t t-if="step == 1">
+                            <a href="/my/platform/github?step=3" class="ro-acct-btn ro-acct-btn-line">I already have a GitHub account</a>
+                            <a href="/my/platform/github?step=2" class="ro-acct-btn ro-acct-btn-blue">I need an account →</a>
+                        </t>
+                        <a t-elif="step == 2" href="/my/platform/github?step=3" class="ro-acct-btn ro-acct-btn-blue">My account is ready →</a>
+                        <a t-elif="step == 3" href="/my/platform/github?step=4" class="ro-acct-btn ro-acct-btn-blue">Repository created →</a>
+                        <a t-elif="step == 4" href="/my/platform/github?step=5" class="ro-acct-btn ro-acct-btn-blue">Next: connect →</a>
+                    </div>
+                </nav>
+            </div>
+        </t>
+    </template>
+</odoo>

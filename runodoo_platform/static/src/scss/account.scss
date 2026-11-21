@@ -161,3 +161,106 @@
         .ro-acct-bill { flex-wrap: wrap; }
     }
 }
+
+// ---------- /my/platform/github: the connect-GitHub guide (views/github_guide_templates.xml) ----------
+.ro-acct.ro-gh {
+    --gh-green: #2b8a4b;
+
+    .ro-gh-hero h1 { margin-top: 2px; }
+    .ro-gh-bar { height: 6px; margin-top: 26px; border-radius: 999px; background: rgba(255,255,255,.14); overflow: hidden; }
+    .ro-gh-bar i { display: block; height: 100%; border-radius: inherit; background: #4ade80; transition: width .3s; }
+    .ro-gh-track { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .ro-gh-track a { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px; color: rgba(255,255,255,.72);
+        font-size: 14px; font-weight: 600; text-decoration: none; }
+    .ro-gh-track a:hover { background: rgba(255,255,255,.08); color: #fff; }
+    .ro-gh-num { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px;
+        font-weight: 800; background: rgba(255,255,255,.12); color: #fff; }
+    .ro-gh-track .is-done .ro-gh-num { background: #4ade80; color: var(--ink); font-size: 0; }
+    .ro-gh-track .is-done .ro-gh-num::before { content: "✓"; font-size: 13px; }
+    .ro-gh-track .is-now a { background: #fff; color: var(--ink); }
+    .ro-gh-track .is-now .ro-gh-num { background: var(--blue); }
+
+    .ro-gh-card { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 36px; align-items: center;
+        margin-top: 20px; padding: 32px 34px; }
+    .ro-gh-body { font-size: 16px; line-height: 1.55; }
+    .ro-gh-body code { color: var(--ink); background: var(--pebble); border-radius: 6px; padding: 1px 6px; font-size: .92em; }
+    .ro-gh-why { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+    .ro-gh-why li { position: relative; padding-left: 34px; }
+    .ro-gh-why li b { display: block; }
+    .ro-gh-why li::before { content: "✓"; position: absolute; left: 0; top: 1px; width: 24px; height: 24px; border-radius: 50%;
+        display: grid; place-items: center; background: var(--badge); color: var(--blue); font-weight: 800; font-size: 13px; }
+    .ro-gh-note { margin-top: 18px; padding: 12px 16px; border-radius: 14px; background: var(--ok-bg); color: #0b6b4b;
+        font-size: 14.5px; font-weight: 500; }
+    .ro-gh-note-soft { background: var(--cloud); color: var(--slate); margin-top: 10px; }
+    .ro-gh-tip { margin-top: 18px; padding: 14px 16px; border-radius: 14px; border: 1px dashed var(--hair); font-size: 14.5px;
+        color: var(--slate); }
+    .ro-gh-tip b { display: block; color: var(--ink); margin-bottom: 2px; }
+    .ro-gh-ext { margin-top: 22px; }
+    .ro-gh-connect { margin: 26px 0 0; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .ro-gh-connect .ro-acct-btn { padding: 15px 34px; font-size: 17px; }
+
+    // step 1: how the code travels
+    .ro-gh-flow { display: grid; gap: 12px; position: relative; }
+    .ro-gh-flow div { position: relative; display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-radius: 16px;
+        background: var(--cloud); border: 1px solid var(--pebble); font-size: 15px; }
+    .ro-gh-flow div:not(:last-child)::after { content: "↓"; position: absolute; left: 50%; bottom: -15px; transform: translateX(-50%);
+        z-index: 1; color: var(--blue); font-weight: 800; font-size: 14px; line-height: 18px; }
+    .ro-gh-flow span { font-size: 22px; }
+    .ro-gh-flow .is-end { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .ro-gh-flow .is-end b { color: #fff; }
+
+    // steps 2–5: a browser window drawn in CSS (generic, not GitHub's artwork)
+    .ro-gh-mock { border-radius: 16px; border: 1px solid var(--hair); background: #fff; overflow: hidden;
+        box-shadow: rgba(11,53,88,.10) 0 18px 40px; font-size: 14px; color: #24292f; }
+    .ro-gh-mock-top { display: flex; align-items: center; gap: 6px; padding: 10px 12px; background: var(--pebble);
+        border-bottom: 1px solid var(--hair); }
+    .ro-gh-mock-top i { width: 10px; height: 10px; border-radius: 50%; background: var(--mist); }
+    .ro-gh-mock-top span { margin-left: 8px; flex-grow: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        background: #fff; border-radius: 999px; padding: 3px 12px; font-size: 12.5px; color: var(--slate); }
+    .ro-gh-mock-body { padding: 18px 20px 20px; display: grid; gap: 10px; }
+    .ro-gh-mock-title { font-weight: 700; font-size: 16px; margin-bottom: 4px; }
+    .ro-gh-field label { display: block; margin: 0 0 4px; font-size: 12.5px; font-weight: 600; color: var(--slate); }
+    .ro-gh-field div { border: 1px solid #d0d7de; border-radius: 8px; padding: 7px 10px; background: #f6f8fa; }
+    .ro-gh-radio, .ro-gh-check { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 8px; }
+    .ro-gh-radio i, .ro-gh-check i { flex: none; width: 16px; height: 16px; border: 1.5px solid #8c959f; background: #fff; }
+    .ro-gh-radio i { border-radius: 50%; }
+    .ro-gh-check i { border-radius: 4px; }
+    .ro-gh-radio.is-on i { border: 5px solid var(--blue); }
+    .ro-gh-check.is-on i { background: var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.2l2.6 2.6L12 5.4' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat;
+        border-color: var(--blue); }
+    .ro-gh-mbtn { justify-self: start; margin-top: 4px; padding: 7px 16px; border-radius: 8px; background: var(--gh-green); color: #fff;
+        font-weight: 600; }
+    .ro-gh-mbtn-line { margin: 0; background: #f6f8fa; color: #24292f; border: 1px solid #d0d7de; }
+    .ro-gh-repo-head { display: flex; justify-content: space-between; align-items: start; gap: 10px; }
+    .ro-gh-repo-head > b { padding-top: 7px; font-size: 15px; }
+    .ro-gh-menu { position: relative; display: grid; justify-items: end; gap: 4px; }
+    .ro-gh-menu ul { list-style: none; margin: 0; padding: 4px; border: 1px solid #d0d7de; border-radius: 10px; background: #fff;
+        box-shadow: rgba(11,53,88,.12) 0 8px 20px; }
+    .ro-gh-menu li { padding: 5px 10px; border-radius: 6px; white-space: nowrap; }
+    .ro-gh-tree { list-style: none; margin: 0; padding: 0; border: 1px solid #d0d7de; border-radius: 8px; overflow: hidden; }
+    .ro-gh-tree li { padding: 6px 10px; border-top: 1px solid #eaeef2; }
+    .ro-gh-tree li:first-child { border-top: 0; }
+    .ro-gh-tree .is-new { background: var(--ok-bg); }
+    .ro-gh-drop { border: 2px dashed var(--mist); border-radius: 10px; padding: 14px; text-align: center; color: var(--slate); }
+    // "click here": a blue ring
+    .ro-gh-mock .is-hl { outline: 2px solid var(--blue); outline-offset: 2px; box-shadow: 0 0 0 6px rgba(0,107,255,.14); }
+
+    .ro-gh-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+    .ro-gh-nav-next { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+
+    @media (max-width: 991px) {
+        .ro-gh-card { grid-template-columns: 1fr; gap: 26px; }
+        .ro-gh-track .ro-gh-name { display: none; }
+        .ro-gh-track .is-now .ro-gh-name { display: inline; }
+        .ro-gh-track { display: flex; gap: 6px; }
+        .ro-gh-track .is-now { flex: 1 1 auto; min-width: 0; }
+        .ro-gh-track .is-now .ro-gh-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    }
+    @media (max-width: 575px) {
+        .ro-gh-card { padding: 22px 18px; }
+        .ro-gh-track a { padding: 6px 8px; }
+        .ro-gh-nav, .ro-gh-nav-next { flex-direction: column-reverse; align-items: stretch; }
+        .ro-gh-nav .ro-acct-btn { width: 100%; white-space: normal; text-align: center; }
+        .ro-gh-connect .ro-acct-btn, .ro-gh-ext { width: 100%; }
+    }
+}

@@ -100,10 +100,9 @@
                                 <button type="submit" class="ro-acct-btn ro-acct-btn-blue">Open control panel →</button>
                             </form>
                             <a t-elif="unpaid" class="ro-acct-btn ro-acct-btn-white" t-att-href="unpaid[0].get_portal_url()">View invoice</a>
-                            <form t-elif="not connected and live_invite" action="/my/platform/connect" method="post">
-                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                                <button type="submit" class="ro-acct-btn ro-acct-btn-blue">Connect GitHub →</button>
-                            </form>
+                            <!-- the guide explains GitHub first; its last step posts to /my/platform/connect -->
+                            <a t-elif="not connected and live_invite" href="/my/platform/github"
+                               class="ro-acct-btn ro-acct-btn-blue">Connect GitHub →</a>
                             <!-- a chosen plan waits for its invoice: no free trial around it -->
                             <form t-elif="not connected and not subscription" action="/my/platform/trial" method="post">
                                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>

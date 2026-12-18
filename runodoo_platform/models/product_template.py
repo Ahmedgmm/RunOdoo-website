@@ -21,7 +21,7 @@ class ProductTemplate(models.Model):
                              "plan: listed on /pricing and on /my/platform.")
     oh_period = fields.Selection([('month', "Monthly"), ('year', "Yearly")], "Billing period", default='month')
     oh_currency_id = fields.Many2one(
-        'res.currency', "Plan currency", default=lambda self: self.env.ref('base.USD', raise_if_not_found=False),
+        'res.currency', "Plan currency", default=lambda self: self.env.ref('base.EGP', raise_if_not_found=False),
         help="The sales price of a plan is in this currency: /pricing shows it and invoices are made in it.")
     oh_workers = fields.Integer("Workers", default=1,
                                 help="Odoo workers for production (together). Each worker serves more users at once.")

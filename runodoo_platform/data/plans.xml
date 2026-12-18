@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo noupdate="1">
-    <!-- Starting plans (USD). noupdate: created once, then edit them in Website → Hosting plans — upgrades keep your
+    <!-- Starting plans (EGP). noupdate: created once, then edit them in Website → Hosting plans — upgrades keep your
          changes. Prices are final (no tax line added): set taxes on the products if VAT must be charged.
          Workers ≥ projects (each production needs one); dev / staging always run 1 worker. -->
     <record id="plan_starter" model="product.template">
@@ -9,11 +9,11 @@
         <field name="sale_ok" eval="True"/>
         <field name="purchase_ok" eval="False"/>
         <field name="sequence">10</field>
-        <field name="list_price">29</field>
+        <field name="list_price">1450</field>
         <field name="taxes_id" eval="[(5, 0, 0)]"/>
         <field name="oh_plan">starter</field>
         <field name="oh_period">month</field>
-        <field name="oh_currency_id" ref="base.USD"/>
+        <field name="oh_currency_id" ref="base.EGP"/>
         <field name="oh_workers">1</field>
         <field name="oh_storage_gb">10</field>
         <field name="oh_production" eval="True"/>
@@ -32,11 +32,11 @@ E-mail support</field>
         <field name="sale_ok" eval="True"/>
         <field name="purchase_ok" eval="False"/>
         <field name="sequence">11</field>
-        <field name="list_price">290</field>
+        <field name="list_price">14500</field>
         <field name="taxes_id" eval="[(5, 0, 0)]"/>
         <field name="oh_plan">starter</field>
         <field name="oh_period">year</field>
-        <field name="oh_currency_id" ref="base.USD"/>
+        <field name="oh_currency_id" ref="base.EGP"/>
         <field name="oh_workers">1</field>
         <field name="oh_storage_gb">10</field>
         <field name="oh_production" eval="True"/>
@@ -55,11 +55,11 @@ E-mail support</field>
         <field name="sale_ok" eval="True"/>
         <field name="purchase_ok" eval="False"/>
         <field name="sequence">20</field>
-        <field name="list_price">89</field>
+        <field name="list_price">4450</field>
         <field name="taxes_id" eval="[(5, 0, 0)]"/>
         <field name="oh_plan">business</field>
         <field name="oh_period">month</field>
-        <field name="oh_currency_id" ref="base.USD"/>
+        <field name="oh_currency_id" ref="base.EGP"/>
         <field name="oh_workers">4</field>
         <field name="oh_storage_gb">30</field>
         <field name="oh_production" eval="True"/>
@@ -78,11 +78,11 @@ Priority e-mail support</field>
         <field name="sale_ok" eval="True"/>
         <field name="purchase_ok" eval="False"/>
         <field name="sequence">21</field>
-        <field name="list_price">890</field>
+        <field name="list_price">44500</field>
         <field name="taxes_id" eval="[(5, 0, 0)]"/>
         <field name="oh_plan">business</field>
         <field name="oh_period">year</field>
-        <field name="oh_currency_id" ref="base.USD"/>
+        <field name="oh_currency_id" ref="base.EGP"/>
         <field name="oh_workers">4</field>
         <field name="oh_storage_gb">30</field>
         <field name="oh_production" eval="True"/>
@@ -101,11 +101,11 @@ Priority e-mail support</field>
         <field name="sale_ok" eval="True"/>
         <field name="purchase_ok" eval="False"/>
         <field name="sequence">30</field>
-        <field name="list_price">179</field>
+        <field name="list_price">8950</field>
         <field name="taxes_id" eval="[(5, 0, 0)]"/>
         <field name="oh_plan">pro</field>
         <field name="oh_period">month</field>
-        <field name="oh_currency_id" ref="base.USD"/>
+        <field name="oh_currency_id" ref="base.EGP"/>
         <field name="oh_workers">8</field>
         <field name="oh_storage_gb">75</field>
         <field name="oh_production" eval="True"/>
@@ -125,11 +125,11 @@ Your own domains</field>
         <field name="sale_ok" eval="True"/>
         <field name="purchase_ok" eval="False"/>
         <field name="sequence">31</field>
-        <field name="list_price">1790</field>
+        <field name="list_price">89500</field>
         <field name="taxes_id" eval="[(5, 0, 0)]"/>
         <field name="oh_plan">pro</field>
         <field name="oh_period">year</field>
-        <field name="oh_currency_id" ref="base.USD"/>
+        <field name="oh_currency_id" ref="base.EGP"/>
         <field name="oh_workers">8</field>
         <field name="oh_storage_gb">75</field>
         <field name="oh_production" eval="True"/>

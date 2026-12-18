@@ -79,19 +79,19 @@ class TestPlatform(TransactionCase):
         with self.assertRaises(Exception):
             tmpl.oh_workers = 1        # 2 projects need 2 workers
 
-    def test_shipped_plans_and_usd_invoice(self):
+    def test_shipped_plans_and_plan_currency_invoice(self):
         plans = self.env['product.template'].browse([
             self.env.ref(f'runodoo_platform.plan_{p}{y}').id for p in ('starter', 'business', 'pro') for y in ('', '_yearly')])
         self.assertEqual(sorted(set(plans.mapped('oh_projects'))), [1, 3, 5])
         self.assertTrue(all(p.oh_workers >= p.oh_projects for p in plans))
-        usd = self.env.ref('base.USD')
+        egp = self.env.ref('base.EGP')
         self.env['ir.config_parameter'].sudo().set_str('runodoo_platform.discount_percent', '0')
         starter = self.env.ref('runodoo_platform.plan_starter').product_variant_id
         sub = self.env['runodoo.subscription'].create({'partner_id': self.partner.id, 'product_id': starter.id})
         with patch(API, side_effect=FakePlatform()):
             sub.action_start()
         move = sub._open_invoice()
-        self.assertEqual((move.currency_id, move.amount_total), (usd, 29))   # USD, no conversion, no tax
+        self.assertEqual((move.currency_id, move.amount_total), (egp, 1450))   # plan currency, no conversion, no tax
 
     def test_discount_kept_by_the_subscription(self):
         ICP = self.env['ir.config_parameter'].sudo()
@@ -103,7 +103,7 @@ class TestPlatform(TransactionCase):
         with patch(API, side_effect=FakePlatform()):
             sub.action_start()
         line = sub._open_invoice().invoice_line_ids
-        self.assertEqual((line.price_unit, line.discount, line.price_subtotal), (29, 40, 17.4))
+        self.assertEqual((line.price_unit, line.discount, line.price_subtotal), (1450, 40, 870))
 
     def test_trial_invite_then_account_created(self):
         fake = FakePlatform()

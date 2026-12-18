@@ -123,7 +123,7 @@ class RunodooSubscription(models.Model):
                 'product_id': plan.id,
                 'name': _("%(plan)s hosting, %(start)s – %(end)s", plan=plan.name, start=start, end=end),
                 'quantity': 1,
-                # the plan's price is in its own currency (e.g. USD): never converted from the company currency
+                # the plan's price is in its own currency (e.g. EGP): never converted from the company currency
                 'price_unit': plan.lst_price,
                 'discount': self._invoice_discount(),   # shown on the invoice: list price, then the discount
             })],

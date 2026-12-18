@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="payment_provider_form" model="ir.ui.view">
+        <field name="name">XPay Provider Form</field>
+        <field name="model">payment.provider</field>
+        <field name="inherit_id" ref="payment.payment_provider_form"/>
+        <field name="arch" type="xml">
+            <header position="inside">
+                <div invisible="code != 'xpay'">
+                    <button string="Check connection" type="object"
+                            name="action_xpay_check_connection" class="btn-secondary"/>
+                    <button string="Set up webhook" type="object"
+                            name="action_xpay_setup_webhook" class="btn-secondary"
+                            help="Create the XPay webhook endpoint for this site and store its signing secret."/>
+                </div>
+            </header>
+            <group name="provider_credentials" position="inside">
+                <field string="Secret Key" name="xpay_secret_key" widget="password"
+                       invisible="code != 'xpay'" required="code == 'xpay' and is_live"
+                       placeholder="sk_test_…"/>
+                <field string="Webhook Signing Secret" name="xpay_webhook_secret" widget="password"
+                       invisible="code != 'xpay'" placeholder="whsec_…"/>
+                <field string="Webhook Endpoint" name="xpay_webhook_id"
+                       invisible="code != 'xpay' or not xpay_webhook_id"/>
+            </group>
+        </field>
+    </record>
+
+</odoo>

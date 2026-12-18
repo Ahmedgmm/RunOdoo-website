@@ -1,12 +1,12 @@
 """Hosting subscriptions (SPEC-portal-sso §3.2–3.4). Odoo CE has no sale_subscription: one record per customer
 plan, a daily cron posts the next invoice and e-mails it with its pay link; paying it (any payment provider,
-Paymob on the live site) extends the platform account. No saved cards: nothing is charged automatically."""
+XPay on the live site) extends the platform account. No saved cards: nothing is charged automatically."""
 import logging
 from datetime import datetime, time as dtime, timedelta
 
 from dateutil.relativedelta import relativedelta
 
-from odoo import _, api, fields, models
+from odoo import SUPERUSER_ID, _, api, fields, models
 from odoo.exceptions import UserError
 
 from .platform_api import PlatformError
@@ -117,6 +117,7 @@ class RunodooSubscription(models.Model):
             'partner_id': self.partner_id.id,
             'currency_id': currency.id,
             'invoice_origin': self.name,
+            'invoice_user_id': False,   # no salesperson: the portal shows the company, not whoever triggered it
             'runodoo_subscription_id': self.id,
             'runodoo_period_end': end,
             'invoice_line_ids': [fields.Command.create({
@@ -129,11 +130,19 @@ class RunodooSubscription(models.Model):
             })],
         })
         move.action_post()
-        template = self.env.ref('account.email_template_edi_invoice', raise_if_not_found=False)
-        if template and self.partner_id.email:
-            template.sudo().send_mail(move.id)
+        self._send_invoice(move)
         self.next_invoice_date = end
         return move
+
+    def _send_invoice(self, move):
+        """Generate the real invoice PDF (without it the portal shows "Proforma Invoice") and e-mail it with its
+        pay link. Sent as the company (superuser), never as the portal customer who chose the plan."""
+        try:
+            with self.env.cr.savepoint():
+                self.env['account.move.send'].with_user(SUPERUSER_ID).sudo()._generate_and_send_invoices(
+                    move, sending_methods=['email'] if self.partner_id.email else [], allow_fallback_pdf=True)
+        except Exception:   # never lose the invoice over a mail / PDF problem
+            _logger.exception("sending invoice %s failed", move.name)
 
     # ---------- platform ----------
     def _grace(self):
@@ -157,6 +166,23 @@ class RunodooSubscription(models.Model):
         except PlatformError as e:  # retried by the daily cron (_cron_sync_paid)
             _logger.warning("platform update after payment of %s failed: %s", move.name, e)
             self.message_post(body=_("Platform update failed, will retry: %s", e))
+
+    def _notify_paid(self, move):
+        """Payment received: tell the customer what it bought and what comes next (sent once per invoice)."""
+        self.ensure_one()
+        if not move.amount_total:   # 100 % coupon: /my/platform says it at once
+            return
+        amount = move.currency_id.format(move.amount_total)
+        until = self.paid_until and self.paid_until.strftime('%d %B %Y')
+        if self.partner_id.oh_account_id:
+            nxt = _("Your environments keep running; open the control panel from your account page.")
+        else:
+            nxt = _("Next step: connect GitHub from your account page to create your control panel.")
+        self.partner_id._oh_notify(
+            _("Payment received — %s", move.name),
+            _("Thank you! We received %(amount)s for invoice %(invoice)s. Your %(plan)s plan is paid until "
+              "%(until)s. %(next)s", amount=amount, invoice=move.name, plan=self.product_id.name,
+              until=until or '—', next=nxt))
 
     # ---------- crons ----------
     @api.model

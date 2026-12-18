@@ -143,10 +143,15 @@ class TestPlatform(TransactionCase):
             move = sub._open_invoice()
             self.assertEqual(len(move), 1)
             self.assertEqual(move.amount_untaxed, 100)
+            mails = self.env['mail.mail'].search_count([])
             self.env['account.payment.register'].with_context(active_model='account.move', active_ids=move.ids) \
                 .create({})._create_payments()
             self.assertIn(move.payment_state, ('paid', 'in_payment'))
             self.assertTrue(sub.paid_until)
+            receipt = self.env['mail.mail'].search([('subject', 'like', 'Payment received')])
+            self.assertEqual(len(receipt), 1, "one payment-received e-mail")
+            self.assertIn(move.name, receipt.subject)
+            self.assertGreater(self.env['mail.mail'].search_count([]), mails)
             patches = [c for c in fake.calls if c[0] == 'PATCH']
             self.assertEqual(patches[-1][2]['plan'], 'starter')
             self.assertEqual(patches[-1][2]['limits']['max_projects'], 3)

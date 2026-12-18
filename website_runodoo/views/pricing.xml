@@ -15,7 +15,7 @@
         <div class="ro-plans">
             <article class="ro-plan ro-plan-trial">
                 <h3>Free trial</h3>
-                <p class="ro-plan-price"><b>0</b><span><t t-out="ro_trial_days"/> days</span></p>
+                <p class="ro-plan-price"><b>Free</b><span>for <t t-out="ro_trial_days"/> days</span></p>
                 <ul>
                     <li>Every feature, to try your Odoo</li>
                     <li>1 worker, staging environments</li>
@@ -27,16 +27,16 @@
                 <span t-if="card['highlight']" class="ro-plan-badge">Most popular</span>
                 <h3 t-out="card['name']"/>
                 <p t-if="card['pct']" class="ro-plan-was">
-                    <s t-out="card['main'].list_price" t-options="{'widget': 'monetary', 'display_currency': card['currency']}"/>
+                    <s><t t-call="runodoo_platform.ro_money" amount="card['main'].list_price" currency="card['currency']"/></s>
                     <em><t t-out="'%g' % card['pct']"/>% off</em>
                 </p>
                 <p class="ro-plan-price">
-                    <b t-out="card['price']" t-options="{'widget': 'monetary', 'display_currency': card['currency']}"/>
+                    <b><t t-call="runodoo_platform.ro_money" amount="card['price']" currency="card['currency']"/></b>
                     <span t-out="'/ year' if card['main'].oh_period == 'year' else '/ month'"/>
                 </p>
                 <p t-if="card['year_price']" class="ro-plan-alt">
-                    or <t t-out="card['year_price']" t-options="{'widget': 'monetary', 'display_currency': card['currency']}"/> / year
-                    <s t-if="card['pct']" t-out="card['year'].list_price" t-options="{'widget': 'monetary', 'display_currency': card['currency']}"/>
+                    or <t t-call="runodoo_platform.ro_money" amount="card['year_price']" currency="card['currency']"/> / year
+                    <s t-if="card['pct']"><t t-call="runodoo_platform.ro_money" amount="card['year'].list_price" currency="card['currency']"/></s>
                 </p>
                 <p t-if="card['main'].description_sale" class="ro-plan-desc" t-out="card['main'].description_sale"/>
                 <ul>
@@ -46,7 +46,7 @@
             </article>
         </div>
         <p t-if="not ro_plans" class="ro-plans-soon">Paid plans are coming soon — start with the free trial.</p>
-        <p t-if="ro_plans" class="ro-plans-soon">Prices in US dollars. Need more projects or workers? <a href="/contactus">Talk to us</a> about a custom plan.</p>
+        <p t-if="ro_plans" class="ro-plans-soon">Prices in <t t-out="ro_plans[0]['currency'].name"/><t t-if="ro_plans[0]['currency'].full_name"> (<t t-out="ro_plans[0]['currency'].full_name"/>)</t>, paid online by card, Fawry or ValU. Need more projects or workers? <a href="/contactus">Talk to us</a> about a custom plan.</p>
     </template>
 
     <template id="pricing" name="Pricing">

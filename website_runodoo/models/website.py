@@ -23,6 +23,8 @@ class Website(models.Model):
             favicon = f.read()
         with file_open(LOGO, 'rb') as f:
             logo = f.read()
+        if website.name in (False, '', 'My Website'):
+            website.name = 'Runodoo'   # browser tab titles: "Pricing | Runodoo"
         website.write({
             'favicon': BinaryBytes(favicon, filename='favicon.png'),
             'logo': BinaryBytes(logo, filename='runodoo-logo.png'),

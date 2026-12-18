@@ -3,6 +3,9 @@
     <!-- Starting plans (EGP). noupdate: created once, then edit them in Website → Hosting plans — upgrades keep your
          changes. Prices are final (no tax line added): set taxes on the products if VAT must be charged.
          Workers ≥ projects (each production needs one); dev / staging always run 1 worker. -->
+    <!-- the plans are priced in EGP: an inactive currency can't be invoiced -->
+    <function model="res.currency" name="write" eval="[[ref('base.EGP')], {'active': True}]"/>
+
     <record id="plan_starter" model="product.template">
         <field name="name">Starter</field>
         <field name="type">service</field>

@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- a plan price: "1,450 LE" (no ".00" on whole amounts), the currency symbol small, on its own side.
+         t-call with amount + currency. Used on /my/platform and the website's /pricing. -->
+    <template id="ro_money" name="Run Odoo: price">
+        <t t-set="ro_num" t-value="('{:,.0f}' if abs(amount - round(amount)) &lt; 0.005 else '{:,.2f}').format(amount)"/>
+        <span class="ro-money"><small t-if="currency.position == 'before'" class="ro-cur" t-out="currency.symbol"/><t t-out="ro_num"/><small t-if="currency.position != 'before'" class="ro-cur" t-out="currency.symbol"/></span>
+    </template>
+
     <!-- the big box on /my/home -->
     <template id="portal_my_home_platform" name="Run Odoo: control panel box" inherit_id="portal.portal_my_home">
         <xpath expr="//div[@id='oe_structure_portal_my_home_1']" position="after">
@@ -77,7 +84,8 @@
                             <t t-elif="unpaid">
                                 <h1>Waiting for payment</h1>
                                 <p>Your <b t-out="subscription.product_id.name"/> plan starts as soon as invoice
-                                    <b t-out="unpaid[0].name"/> is paid. You'll then get a button here to connect GitHub.</p>
+                                    <b t-out="unpaid[0].name"/> is paid — online by card, Fawry or ValU. You'll then
+                                    get a button here to connect GitHub.</p>
                             </t>
                             <t t-elif="live_invite">
                                 <h1>Connect your GitHub account</h1>
@@ -99,7 +107,7 @@
                                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                                 <button type="submit" class="ro-acct-btn ro-acct-btn-blue">Open control panel →</button>
                             </form>
-                            <a t-elif="unpaid" class="ro-acct-btn ro-acct-btn-white" t-att-href="unpaid[0].get_portal_url()">View invoice</a>
+                            <a t-elif="unpaid" class="ro-acct-btn ro-acct-btn-blue" t-att-href="unpaid[0].get_portal_url()">Pay invoice →</a>
                             <!-- the guide explains GitHub first; its last step posts to /my/platform/connect -->
                             <a t-elif="not connected and live_invite" href="/my/platform/github"
                                class="ro-acct-btn ro-acct-btn-blue">Connect GitHub →</a>
@@ -116,7 +124,7 @@
                         <li t-attf-class="#{'is-done' if subscription or live_invite else 'is-now'}">
                             <b>Choose a plan</b>or start a free trial</li>
                         <li t-attf-class="#{'is-done' if paid or live_invite else ('is-now' if unpaid else '')}">
-                            <b>Payment</b>invoice cleared</li>
+                            <b>Payment</b><t t-if="paid or live_invite">paid</t><t t-else="">card, Fawry or ValU</t></li>
                         <li t-attf-class="#{'is-now' if live_invite else ''}">
                             <b>Connect GitHub</b>one-time sign-in</li>
                         <li><b>Control panel</b>deploy your Odoo</li>
@@ -132,7 +140,7 @@
                     </div>
                     <div class="ro-acct-bill-amount" t-out="unpaid[0].amount_residual"
                          t-options="{'widget': 'monetary', 'display_currency': unpaid[0].currency_id}"/>
-                    <a class="ro-acct-btn ro-acct-btn-ink ro-acct-btn-sm" t-att-href="unpaid[0].get_portal_url()">View invoice</a>
+                    <a class="ro-acct-btn ro-acct-btn-blue ro-acct-btn-sm" t-att-href="unpaid[0].get_portal_url()">Pay now</a>
                 </div>
 
                 <!-- ===== usage + current plan ===== -->
@@ -140,7 +148,8 @@
                     <div t-if="not connected" class="ro-acct-card">
                         <h3>What happens next</h3>
                         <ol class="ro-acct-next">
-                            <li t-if="unpaid">We confirm your payment, then this page shows the next button.</li>
+                            <li t-if="unpaid">Click <b>Pay invoice</b> and pay online. The moment it's paid, this
+                                page shows the next button (Fawry: once you've paid the reference).</li>
                             <li>Click <b>Connect GitHub</b> here and sign in (a free GitHub account is enough).</li>
                             <li>In the control panel, click <b>New project</b> and pick the GitHub repository with your
                                 modules.</li>
@@ -177,7 +186,7 @@
                             <div><dt>Plan</dt><dd t-out="subscription.product_id.name"/></div>
                             <div><dt>Billing</dt><dd t-out="'Yearly' if subscription.period == 'year' else 'Monthly'"/></div>
                             <div><dt>Price</dt><dd>
-                                <t t-out="subscription.product_id.lst_price" t-options="{'widget': 'monetary', 'display_currency': subscription.product_id.oh_currency_id or subscription.product_id.currency_id}"/>
+                                <t t-call="runodoo_platform.ro_money" amount="subscription.product_id.lst_price" currency="subscription.product_id.oh_currency_id or subscription.product_id.currency_id"/>
                                 <t t-if="subscription.discount"> (−<t t-out="'%g' % subscription.discount"/>%)</t></dd></div>
                             <div t-if="subscription.coupon_id"><dt>Coupon</dt><dd t-out="subscription.coupon_id.name"/></div>
                             <div><dt>Paid until</dt><dd t-out="subscription.paid_until or 'Not paid yet'"/></div>
@@ -197,7 +206,8 @@
                     <div class="ro-acct-plans-head">
                         <div>
                             <h2>Choose your plan</h2>
-                            <div class="ro-acct-muted">Prices in US dollars. You pay by invoice; nothing is charged automatically.</div>
+                            <t t-set="plans_currency" t-value="plans[:1].oh_currency_id or plans[:1].currency_id"/>
+                            <div class="ro-acct-muted">Prices in <t t-out="plans_currency.name"/><t t-if="plans_currency.full_name"> (<t t-out="plans_currency.full_name"/>)</t>. Pay each invoice online by card, Fawry or ValU; nothing is charged automatically.</div>
                         </div>
                         <div t-if="year_plans" class="ro-acct-switch" role="radiogroup" aria-label="Billing period">
                             <label for="ro_per_m">Monthly</label>
@@ -216,8 +226,9 @@
                             <span t-if="plan.oh_highlight" class="ro-acct-plan-badge">Most popular</span>
                             <h3 t-out="plan.name.replace(' (yearly)', '')"/>
                             <p class="ro-acct-price">
-                                <s t-if="discount" t-out="plan.list_price" t-options="{'widget': 'monetary', 'display_currency': plan.oh_currency_id or plan.currency_id}"/>
-                                <b t-out="round(plan.list_price * (100 - discount) / 100, 2)" t-options="{'widget': 'monetary', 'display_currency': plan.oh_currency_id or plan.currency_id}"/>
+                                <t t-set="currency" t-value="plan.oh_currency_id or plan.currency_id"/>
+                                <s t-if="discount"><t t-call="runodoo_platform.ro_money" amount="plan.list_price" currency="currency"/></s>
+                                <b><t t-call="runodoo_platform.ro_money" amount="round(plan.list_price * (100 - discount) / 100, 2)" currency="currency"/></b>
                                 <span t-out="'/ year' if plan.oh_period == 'year' else '/ month'"/>
                             </p>
                             <ul>
@@ -232,6 +243,38 @@
                 </section>
             </div>
         </t>
+    </template>
+
+    <!-- invoice page of a hosting invoice: what paying it does, and the way back once it is paid
+         (after the XPay checkout the customer lands on this page) -->
+    <template id="portal_invoice_page_hosting" name="Run Odoo: hosting invoice banner" inherit_id="account.portal_invoice_page">
+        <xpath expr="//div[@id='invoice_content']/div[hasclass('o_portal_html_view')]" position="before">
+            <t t-set="ro_sub" t-value="invoice.sudo().runodoo_subscription_id"/>
+            <div t-if="ro_sub" class="o_runodoo_invoice_banner mb-3">
+                <t t-set="ro_paid" t-value="invoice.payment_state in ('paid', 'in_payment')"/>
+                <t t-set="ro_pending" t-value="not ro_paid and invoice.sudo().transaction_ids.filtered(lambda t: t.state == 'pending')"/>
+                <div t-if="ro_paid" class="alert alert-success d-flex flex-wrap align-items-center gap-2 mb-0" role="status">
+                    <div class="flex-grow-1">
+                        <b>Payment received — thank you!</b><br/>
+                        Your <t t-out="ro_sub.product_id.name"/> plan is paid<t t-if="ro_sub.paid_until"> until <t t-out="ro_sub.paid_until" t-options="{'widget': 'date'}"/></t>.
+                        <t t-if="not ro_sub.partner_id.oh_account_id">Next: connect GitHub to create your control panel.</t>
+                    </div>
+                    <a href="/my/platform" class="btn btn-success">Continue to your hosting →</a>
+                </div>
+                <div t-elif="ro_pending" class="alert alert-warning mb-0" role="status">
+                    <b>Payment in progress.</b> If you chose Fawry, pay the reference number at any Fawry point or app;
+                    your <t t-out="ro_sub.product_id.name"/> plan starts as soon as the payment is confirmed (usually minutes).
+                </div>
+                <div t-elif="invoice.state == 'posted'" class="alert alert-info d-flex flex-wrap align-items-center gap-2 mb-0" role="status">
+                    <div class="flex-grow-1">
+                        Paying this invoice <t t-out="'renews' if ro_sub.paid_until else 'starts'"/> your
+                        <b t-out="ro_sub.product_id.name"/> plan. Pay securely by card, Fawry or ValU with the
+                        <b>Pay now</b> button.
+                    </div>
+                    <a href="/my/platform" class="btn btn-link">Back to your hosting</a>
+                </div>
+            </div>
+        </xpath>
     </template>
 
     <!-- one-time login link: posted straight to the panel, token in the body only -->

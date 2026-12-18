@@ -40,4 +40,8 @@ class TestPricing(HttpCase):
                 self.assertIn(text, r.text, (path, text))
             self.assertNotIn('Hidden', r.text, path)
             self.assertNotIn('RAM', r.text, path)
-        self.assertIn('/web/signup?redirect=%2Fmy%2Fplatform', self.url_open('/pricing').text)
+        page = self.url_open('/pricing').text
+        self.assertIn('/web/signup?redirect=%2Fmy%2Fplatform', page)
+        self.assertIn('750<small class="ro-cur">', page)     # whole prices: no ".00", symbol beside the number
+        self.assertNotIn('750.00', page)
+        self.assertIn('<b>Free</b>', page)

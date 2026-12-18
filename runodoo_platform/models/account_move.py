@@ -11,5 +11,7 @@ class AccountMove(models.Model):
     def _invoice_paid_hook(self):
         res = super()._invoice_paid_hook()
         for move in self.filtered('runodoo_subscription_id'):
-            move.runodoo_subscription_id.sudo()._paid(move)
+            sub = move.runodoo_subscription_id.sudo()
+            sub._paid(move)
+            sub._notify_paid(move)
         return res

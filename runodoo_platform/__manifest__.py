@@ -3,11 +3,11 @@
     'summary': 'Customer portal for runodoo.online: plans, subscriptions, invoices and one-click access to the '
                'control panel (odoo-host provisioning API).',
     'description': 'See docs/SPEC-portal-sso.md in the runodoo project.',
-    'version': '20.0.1.6.0',
+    'version': '20.0.1.7.0',
     'category': 'Website/Website',
     'author': 'Run Odoo',
     'license': 'LGPL-3',
-    # payment: any installed provider pays the invoices (Paymob on the live site)
+    # payment: any installed provider pays the invoices (XPay on the live site)
     'depends': ['portal', 'account_payment', 'auth_signup', 'website'],
     'data': [
         'security/ir.access.csv',

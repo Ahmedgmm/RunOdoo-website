@@ -101,7 +101,7 @@ function frame(now){
   const want=atEnd&&!on?end:stage;if(want!==host){host=want;host.append(cv);host.append($('#fall'));size()}
   if(!on&&!atEnd)return;
   if(W!==host.clientWidth||H!==host.clientHeight)size();
-  const vh=stage.clientHeight,goal=cl(-fr.top/(fr.height-vh))*7.05-2;cur=calm.matches?(goal>4.5?goal:Math.round(goal)):Math.abs(goal-cur)>2?goal:mix(cur,goal,1-Math.exp(-dt*9));
+  const vh=stage.clientHeight,goal=cl(-fr.top/Math.max(1,fr.height-vh))*7.05-2;cur=calm.matches?(goal>4.5?goal:Math.round(goal)):Math.abs(goal-cur)>2?goal:mix(cur,goal,1-Math.exp(-dt*9));
   const t=cl(cur,-2,4),i=Math.min(3,Math.floor(t)),f=sm(.3,.7,t-i),A=spots(),a=A[i+2],b=A[i+3];
   let nx=mx,ny=my;if(t>2.5&&t<3.5){nx=Math.sin(T*1.3)*.8;ny=-.6}lx=mix(lx,nx,1-Math.exp(-dt*6));ly=mix(ly,ny,1-Math.exp(-dt*6));
   hopV-=dt*32;hop=Math.max(0,hop+hopV*dt*60);if(hop<=0){if(hopV<-3)sqv=-.05;hopV=0}sqv+=(-sq*160-sqv*9)*dt;sq=cl(sq+sqv*dt*12,-.12,.12);

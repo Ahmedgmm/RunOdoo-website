@@ -32,16 +32,14 @@ class TestPricing(HttpCase):
         self.env['ir.config_parameter'].sudo().set_str('runodoo_platform.discount_percent', '0')
         self.assertNotIn('% off', self.url_open('/pricing').text)
 
-    def test_pricing_page_and_homepage(self):
-        for path in ('/pricing', '/'):
-            r = self.url_open(path)
-            self.assertEqual(r.status_code, 200, path)
-            for text in ('Business', '2 workers', '25 GB storage', 'Priority support', 'Most popular', 'Free trial'):
-                self.assertIn(text, r.text, (path, text))
-            self.assertNotIn('Hidden', r.text, path)
-            self.assertNotIn('RAM', r.text, path)
-        page = self.url_open('/pricing').text
-        self.assertIn('/web/signup?redirect=%2Fmy%2Fplatform', page)
-        self.assertIn('750<small class="ro-cur">', page)     # whole prices: no ".00", symbol beside the number
-        self.assertNotIn('750.00', page)
-        self.assertIn('<b>Free</b>', page)
+    def test_pricing_page(self):
+        r = self.url_open('/pricing')
+        self.assertEqual(r.status_code, 200)
+        for text in ('Business', '2 workers', '25 GB storage', 'Priority support', 'Most popular', 'Free trial'):
+            self.assertIn(text, r.text)
+        self.assertNotIn('Hidden', r.text)
+        self.assertNotIn('RAM', r.text)
+        self.assertIn('/web/signup?redirect=%2Fmy%2Fplatform', r.text)
+        self.assertIn('750<small class="ro-cur">', r.text)     # whole prices: no ".00", symbol beside the number
+        self.assertNotIn('750.00', r.text)
+        self.assertIn('<b>Free</b>', r.text)

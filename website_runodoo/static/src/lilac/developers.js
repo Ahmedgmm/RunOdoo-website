@@ -121,7 +121,7 @@ function frame(now){
   const still=(x,y,s)=>{if(!gl)$('#fall').style.transform=`translate(${x-432*s}px,${y-996*s}px) scale(${s})`};
   if(host===end){const s=(m?.52:.80)*H/816,x=W*(rtl?1-(m?.5:.74):(m?.5:.74)),y=H*(m?.74:.97)+(calm?0:sm(.1,.7,er.top/innerHeight)*H*.6)-hop;box={x,y,s};lil(x,y,s,{mode:2,sh:.3});lil(x,y,s,base);still(x,y,s);return}
 
-  const goal=cl(-fr.top/(fr.height-stage.clientHeight))*span;cur=calm?(goal>N+.45?goal:Math.round(goal)):Math.abs(goal-cur)>2?goal:mix(cur,goal,1-Math.exp(-dt*9));
+  const goal=cl(-fr.top/Math.max(1,fr.height-stage.clientHeight))*span;cur=calm?(goal>N+.45?goal:Math.round(goal)):Math.abs(goal-cur)>2?goal:mix(cur,goal,1-Math.exp(-dt*9));
   const t=cl(cur,0,N),i=Math.min(N-1,Math.floor(t)),f=sm(.3,.7,t-i),D=rtl?-1:1,near=Math.round(t);
   const wf=sm(.2,.8,t-i),off=n=>(n==i?0:n==i+1?1-wf:9)*W*D,edge=(1-wf)*W,X=(n,u)=>{const r=RG[n],x=r.x+u*r.w;return(rtl?W-x:x)+off(n)},Y=(n,v)=>RG[n].b-v*RG[n].h,wt=n=>n==i?+(wf<1):n==i+1?+(wf>0):0,soft=n=>n==i?1-f:n==i+1?f:0;
   const spot=n=>{const q=SC[n][m?3:2],r=RG[n];return{x:r.x+q[0]*r.w,y:r.b-q[1]*r.h,s:q[2]*Math.min(r.h,r.w*1.18)/816}},a=spot(i),b=spot(i+1);

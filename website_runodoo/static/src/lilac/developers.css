@@ -129,7 +129,7 @@ html{scroll-padding-top:80px}
   .rl .tag{font-size:12px;padding:6px 8px}.rl .mod{font-size:12.5px;padding:2px 7px;white-space:normal}.rl .mod code{display:none}
   .rl .try{grid-template-columns:1fr}.rl .term{min-height:470px}.rl .try .rl-btn{width:100%}
   .rl .pick{width:100%}.rl .pick label{flex:1}.rl .pick span{padding:0 10px;font-size:14px;justify-content:center}
-  .rl table,.rl tbody,.rl thead,.rl tfoot{display:block}.rl tr{display:grid;grid-template-columns:repeat(3,1fr)}
+  .rl table,.rl tbody,.rl thead,.rl tfoot{display:block}.rl tr{display:grid;grid-template-columns:repeat(var(--plans,3),1fr)}
   .rl tbody th{grid-column:1/-1;width:auto;font-size:15px;padding:12px 0 2px;border-width:2px}.rl tbody td{border:0;padding:6px 8px;font-size:15px}
   .rl thead th[scope=col]{padding:14px 8px;font-size:16px}.rl thead td,.rl tfoot th{display:none}.rl thead b{font-size:26px;margin-block:8px 4px}.rl thead small{font-size:12.5px}.rl thead .pop em{display:none}
   .rl .ws{gap:2px}.rl .ws i{width:10px;height:10px;border-width:3px}.rl tfoot td{padding:14px 4px}.rl tfoot .rl-btn{font-size:14px;min-height:48px}

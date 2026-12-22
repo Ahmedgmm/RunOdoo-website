@@ -16,15 +16,19 @@
     </template>
 
     <template id="homepage" inherit_id="website.homepage" name="Runodoo Home">
-        <xpath expr="//div[@id='wrap']" position="before">
-            <t t-set="no_header" t-value="True"/>
-            <t t-set="no_footer" t-value="True"/>
+        <!-- Odoo 20: the layout only sees what is passed on its t-call -->
+        <xpath expr="//t[@t-call='website.layout']" position="before">
             <t t-set="rl_v" t-value="'1'"/>
-            <t t-set="head">
+            <t t-set="rl_head">
                 <link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/website_runodoo/static/src/lilac/fonts/montserrat-700.woff2"/>
                 <link rel="stylesheet" t-attf-href="/website_runodoo/static/src/lilac/business.css?v=#{rl_v}"/>
                 <script defer="defer" t-attf-src="/website_runodoo/static/src/lilac/business.js?v=#{rl_v}"/>
             </t>
+        </xpath>
+        <xpath expr="//t[@t-call='website.layout']" position="attributes">
+            <attribute name="no_header">True</attribute>
+            <attribute name="no_footer">True</attribute>
+            <attribute name="head">rl_head</attribute>
         </xpath>
         <xpath expr="//div[@id='wrap']" position="replace">
             <t t-set="rl_in" t-value="not request.env.user._is_public()"/>
@@ -35,12 +39,13 @@
             <t t-set="rl_terms" t-value="website._runodoo_plan_terms()"/>
             <div id="wrap" class="rl o_not_editable">
 <div class="hd" role="banner">
-  <a class="logo" href="#top"><img t-attf-src="/website_runodoo/static/src/lilac/mark.webp" alt="" loading="eager"/>Runodoo</a>
+  <a class="logo" href="#top"><img src="/website_runodoo/static/src/lilac/mark.webp" alt="" loading="eager"/>Runodoo</a>
   <!-- the O leads to the other side. data-door: hook for the two-doors opening (not built yet) -->
   <div><a class="sw" href="/developers" data-door="developers" aria-label="Switch to the Developer side"><i/><span>For developers</span></a><a class="rl-btn k" t-att-href="rl_start">Start free</a></div>
 </div>
 <div id="top">
-<section class="film" id="film">
+<!-- film and end are divs: on phones Odoo forces "section { height: auto !important }" -->
+<div class="film" id="film">
   <i class="at" id="how" style="--s:0"/><i class="at" id="backups" style="--s:1"/>
   <div class="stage" id="stage">
     <div class="lay" data-s="-2" id="one"><div id="rings" aria-hidden="true"><i/><i/><i/><i/></div>
@@ -65,7 +70,7 @@
     <div class="say" data-s="4"><h2>All of it stays yours.</h2><p>Your customers, invoices and files live in their own private space, apart from everyone else’s. Download everything, any time. If you ever leave, you take it all with you.</p><ul class="facts"><li>Full download</li><li>Private space</li><li>No lock-in</li></ul></div>
     <div class="iris" id="iris"/>
   </div>
-</section>
+</div>
 
 <section class="band make" id="make">
   <div><h2 class="rise">Make yours. It takes minutes.</h2>
@@ -105,10 +110,10 @@
   <div t-foreach="rl_faq" t-as="qa" t-attf-class="q#{'' if qa_index else ' open'}"><h3><button type="button" class="o_no_wait_lazy_js" t-attf-id="q#{qa_index}" t-att-aria-expanded="'false' if qa_index else 'true'" t-attf-aria-controls="a#{qa_index}"><t t-out="qa[0]"/><i/></button></h3><div t-attf-id="a#{qa_index}"><p t-out="qa[1]"/></div></div>
 </div></section>
 
-<section class="end" id="end">
+<div class="end" id="end">
   <div class="huge"><b>Good</b> <b>night.</b></div>
   <div class="cta"><p>Leave the worrying to Lilac.</p><a class="rl-btn k" t-att-href="rl_start">Start <t t-out="rl_terms['trial']"/>-day free trial</a><a class="rl-btn w" href="/contactus">Book support</a></div>
-</section>
+</div>
 </div>
 <div class="ft" role="contentinfo"><p>© <t t-out="datetime.date.today().year"/> Runodoo · Odoo is a trademark of Odoo S.A.</p><nav aria-label="Footer"><a href="#how">How it works</a><a href="#backups">Backups &amp; safety</a><a href="/developers">For developers</a><t t-call="website_runodoo.rl_links"/></nav></div>
             </div>

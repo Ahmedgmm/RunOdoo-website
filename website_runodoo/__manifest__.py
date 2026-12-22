@@ -1,7 +1,7 @@
 {
     'name': 'Runodoo Website',
-    'summary': 'Runodoo.online animated homepage (Living Stack scroll journey).',
-    'version': '20.0.1.6.2',
+    'summary': 'Runodoo.online website: animated Business (/) and Developer (/developers) pages, pricing, sign-in.',
+    'version': '20.0.1.7.0',
     'category': 'Website/Website',
     'author': 'Run Odoo',
     'license': 'LGPL-3',
@@ -10,6 +10,7 @@
         'views/report_layout.xml',
         'data/website_data.xml',
         'views/homepage.xml',
+        'views/developers.xml',
         'views/auth_templates.xml',
         'views/pages.xml',
         'views/pricing.xml',

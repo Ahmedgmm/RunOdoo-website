@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- /developers = the Developer side of the home page: one Git line runs under the story. Written by hand; the approved
+         design is docs/home-developer-mockup.html (outside git). Style and script: static/src/lilac/developers.*, linked
+         by this page only. Bump rl_v whenever a file in static/src/lilac changes (browsers keep them for a week). -->
+    <template id="developers" name="Odoo hosting for developers">
+        <t t-set="rl_v" t-value="'1'"/>
+        <t t-set="rl_about">Connect your GitHub repository and push. Every branch becomes a running Odoo with its own database, files and web address. Free trial, no card needed.</t>
+        <t t-set="rl_root" t-value="request.httprequest.url_root.rstrip('/')"/>
+        <t t-set="rl_head">
+            <meta name="description" t-att-content="rl_about"/>
+            <meta property="og:type" content="website"/>
+            <meta property="og:site_name" t-att-content="website.name"/>
+            <meta property="og:title" content="Odoo hosting for developers | Runodoo"/>
+            <meta property="og:description" t-att-content="rl_about"/>
+            <meta property="og:url" t-attf-content="#{rl_root}/developers"/>
+            <meta property="og:image" t-attf-content="#{rl_root}/website_runodoo/static/src/lilac/social-developers.jpg"/>
+            <meta name="twitter:card" content="summary_large_image"/>
+            <meta name="twitter:image" t-attf-content="#{rl_root}/website_runodoo/static/src/lilac/social-developers.jpg"/>
+            <link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/website_runodoo/static/src/lilac/fonts/montserrat-700.woff2"/>
+            <link rel="stylesheet" t-attf-href="/website_runodoo/static/src/lilac/developers.css?v=#{rl_v}"/>
+            <script defer="defer" t-attf-src="/website_runodoo/static/src/lilac/developers.js?v=#{rl_v}"/>
+        </t>
+        <!-- Odoo 20: the layout only sees what is passed on its t-call. The social tags are written above. -->
+        <t t-call="website.layout" no_header="True" no_footer="True" head="rl_head" disable_opengraph="True">
+            <t t-set="rl_in" t-value="not request.env.user._is_public()"/>
+            <t t-set="rl_start" t-value="'/my/platform' if rl_in else '/web/signup'"/>
+            <t t-set="rl_choose" t-value="'/my/platform' if rl_in else '/web/signup?redirect=%2Fmy%2Fplatform'"/>
+            <t t-set="rl_plans" t-value="website._runodoo_plan_facts()"/>
+            <t t-set="rl_terms" t-value="website._runodoo_plan_terms()"/>
+            <div id="wrap" class="rl o_not_editable">
+<div class="hd" role="banner">
+  <a class="logo" href="#top"><img src="/website_runodoo/static/src/lilac/mark.webp" alt="" loading="eager"/>Runodoo</a>
+  <!-- the O leads to the other side. data-door: hook for the two-doors opening (not built yet) -->
+  <div><a class="sw" href="/" data-door="business" aria-label="Switch to the Business side"><i/><span>For business</span></a><a class="rl-btn" t-att-href="rl_start">Start free</a></div>
+</div>
+<div id="top">
+<!-- film and end are divs: on phones Odoo forces "section { height: auto !important }" -->
+<div class="film" id="film" role="region" aria-label="How Runodoo works">
+  <div class="stage" id="stage">
+    <canvas id="bg" aria-hidden="true"/>
+    <img class="fall" id="fall" src="/website_runodoo/static/src/lilac/lilac.webp" loading="eager" alt="Lilac, the Runodoo mascot"/>
+    <canvas id="gl" role="img" aria-label="Lilac, the Runodoo mascot, acting out each step"/>
+
+    <div class="say" data-n="Start"><h1 id="h1">Odoo hosting for developers.</h1>
+      <p>Connect your GitHub repository and push. Every branch becomes a running Odoo with its own database, files and web address.</p>
+      <dl><div><dt>Community Plus</dt><dd>Odoo Community with our package of extra add-ons.</dd></div><div><dt>Enterprise</dt><dd>Odoo’s paid edition, with your own subscription.</dd></div></dl>
+      <div class="go"><a class="rl-btn" t-att-href="rl_start">Start free trial</a><a class="rl-btn o" href="#try">Try a push</a><small><t t-out="rl_terms['trial']"/> days free. No card needed.</small></div></div>
+
+    <div class="say" data-n="Push"><h2>Push a branch. Get an Odoo.</h2>
+      <p>You connect the repository once, with our GitHub App. After that, Git is the only tool you need. A new branch gets a new Odoo. A known branch gets a new build.</p>
+      <div class="cmd" id="cmd" aria-label="git push -u origin feature/loyalty"/>
+      <dl><div><dt>Production, staging, development</dt><dd>Three stages. Drag a branch from development to staging.</dd></div><div><dt>Odoo 16 to 20</dt><dd>You choose the version for each project.</dd></div></dl></div>
+
+    <div class="say" data-n="Build"><h2>Watch it being built.</h2>
+      <p>Each push builds one image from your code. The log streams to your screen, line by line, so you see where a build stops and why.</p>
+      <ul class="lines" id="steps"><li>checked out your commit</li><li>dependencies from requirements.txt</li><li>building the image</li><li>pre-upgrade backup (production)</li><li>updating: loyalty_points</li><li>waiting for health check</li></ul>
+      <dl><div><dt>Your Python packages</dt><dd>Installed for you from requirements.txt.</dd></div><div><dt>Only what changed</dt><dd>A module upgrades when its manifest version changes.</dd></div></dl></div>
+
+    <div class="say b" data-n="Go live"><h2>Live, with no gap.</h2>
+      <p>The new version starts beside the old one. Visitors stay on the old one until the new one passes its health check. Then the traffic moves over.</p>
+      <dl><div><dt>If the check fails</dt><dd>The old version stays online and the build is marked as failed.</dd></div><div><dt>HTTPS included</dt><dd>Every branch gets a secure address by itself.</dd></div></dl></div>
+
+    <div class="say" data-n="Staging"><h2>Break it here, not there.</h2>
+      <p>Staging is a copy of production: the real database and the real files. Try a new upgrade there first. If it breaks, only the copy breaks. When it works, merge and push it live.</p>
+      <dl><div><dt>Safe copies</dt><dd>Scheduled jobs are off and outgoing mail is caught.</dd></div><div><dt>Read the caught mail</dt><dd>Open every message in the panel.</dd></div><div><dt>Fresh data any time</dt><dd>Copy production again with one button.</dd></div><div><dt>Sleeps when idle</dt><dd>Test branches stop when unused and wake on the next visit.</dd></div></dl></div>
+
+    <div class="say" data-n="Logs"><h2>Find the line that matters.</h2>
+      <p>The live Odoo log of every branch is in your browser. Filter it, pause it, or open it as plain text. No need to log in to a server.</p>
+      <dl><div><dt>Build logs</dt><dd>Kept for each build, next to its commit.</dd></div><div><dt>Live monitor</dt><dd>CPU, memory and processes of each branch.</dd></div></dl></div>
+
+    <div class="say" data-n="Go back"><h2>Go back in time.</h2>
+      <p>Code and data can both go back. Rebuild an earlier commit, or restore a backup with its database and files together.</p>
+      <dl><div><dt>Every night</dt><dd>An encrypted backup of production and staging.</dd></div><div><dt>Before each module upgrade</dt><dd>Production is backed up first, by itself.</dd></div><div><dt>Before each restore</dt><dd>One more safety copy of production.</dd></div><div><dt>Take it with you</dt><dd>Download an Odoo zip that also restores elsewhere.</dd></div></dl></div>
+
+    <div class="say" data-n="Isolation"><h2>Four walls around every branch.</h2>
+      <p>Your code runs in its own space, kept apart from other branches, other customers and the server below it.</p>
+      <dl><div><dt>gVisor sandbox</dt><dd>Your code never talks to the server’s kernel directly.</dd></div><div><dt>Private network</dt><dd>One for each branch.</dd></div><div><dt>Own database login</dt><dd>It opens only its own database.</dd></div><div><dt>Fixed limits</dt><dd>Each branch has its own memory and processor limit.</dd></div></dl></div>
+
+    <div class="say b" data-n="Community Plus"><h2>Community, with more in the box.</h2>
+      <p>Community Plus is Odoo Community plus a ready package of add-ons. It brings many features that Odoo keeps for Enterprise. They are normal Odoo modules, so you can read them and build on them.</p>
+      <dl><div><dt>Driven by the community</dt><dd>Accounting, assets, budgets, bill scanning, dashboards and more.</dd></div><div><dt>Supported by RunOdoo.online</dt><dd>You have someone to ask when you need help.</dd></div></dl></div>
+
+    <div class="say" data-n="Your server"><h2>Your server. Same push.</h2>
+      <p>Link your own Ubuntu machine over SSH. We install Odoo on it. You keep the same branches, pushes, logs and backups, in the same panel.</p>
+      <dl><div><dt>Normal Odoo, no Docker</dt><dd>Each branch is a system service on Ubuntu 24.04 or 26.04.</dd></div><div><dt>Password used once</dt><dd>It sets up an SSH key and is never stored.</dd></div><div><dt>A short stop</dt><dd>Here a deploy restarts Odoo, so that branch is offline for a moment.</dd></div><div><dt>Good to know</dt><dd>Community only for now, and not in the free trial. <a href="/contactus">Ask us</a>.</dd></div></dl></div>
+
+    <nav class="rail" id="rail" aria-label="Scenes"/>
+    <div class="iris" id="iris"/>
+  </div>
+</div>
+
+<section class="band try" id="try">
+  <div><h2>Try a push.</h2>
+    <label class="f" for="br">Branch name</label><input type="text" id="br" value="feature/loyalty" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false"/>
+    <label class="opt"><input type="checkbox" id="ver" checked="checked"/><span><b>I raised the module version</b>In __manifest__.py, in the same commit.</span></label>
+    <label class="opt"><input type="checkbox" id="bad"/><span><b>My code has a bug</b>Odoo does not start with it.</span></label>
+    <button class="rl-btn d o_no_wait_lazy_js" id="push" type="button">Push</button><small>A demo with an example project called “shop”. Nothing is sent.</small></div>
+  <div class="term"><ol id="out" aria-live="polite"/><div class="res" id="res"><i/><span/></div></div>
+</section>
+
+<section class="band price" id="prices">
+  <div class="top"><h2>Pay for workers and space.</h2>
+    <div t-if="rl_terms['yearly']" class="pick" role="radiogroup" aria-label="How to pay"><label><input type="radio" name="p" value="0" checked="checked"/><span>Monthly</span></label><label><input type="radio" name="p" value="1"/><span t-out="rl_terms['yearly_label']"/></label></div></div>
+  <p t-if="rl_terms['offer']" class="offer" t-out="rl_terms['offer']"/>
+  <!-- plans come from the hosting-plan products (runodoo_platform), like /pricing -->
+  <table id="plans" t-if="rl_plans" t-attf-style="--plans:#{len(rl_plans)}">
+    <thead><tr><td/><th scope="col" t-foreach="rl_plans" t-as="plan" t-att-class="'pop' if plan['highlight'] else None" t-att-data-month="plan['month']" t-att-data-year="plan['year']" t-att-data-cur="plan['currency']"><em t-if="plan['highlight']">Most popular</em><t t-out="plan['name']"/><b t-out="plan['month'] or plan['year']"/><small><t t-out="plan['currency']"/> / <t t-out="'month' if plan['month'] else 'year'"/></small></th></tr></thead>
+    <tbody>
+    <tr><th scope="row">Production workers</th><td t-foreach="rl_plans" t-as="plan" t-att-class="'pop' if plan['highlight'] else None"><t t-out="plan['workers']"/><span class="ws" aria-hidden="true"><i t-foreach="range(plan[&apos;workers&apos;])" t-as="o" t-attf-style="--i:#{o}"/></span></td></tr>
+    <tr><th scope="row">Space</th><td t-foreach="rl_plans" t-as="plan" t-att-class="'pop' if plan['highlight'] else None"><t t-out="plan['space']"/></td></tr>
+    <tr><th scope="row">Projects</th><td t-foreach="rl_plans" t-as="plan" t-att-class="'pop' if plan['highlight'] else None"><t t-out="plan['projects'] or 'Testing only'"/></td></tr>
+    <tr><th scope="row">Staging and development branches</th><td t-foreach="rl_plans" t-as="plan" t-att-class="'pop' if plan['highlight'] else None"><t t-out="plan['branches']"/></td></tr>
+    <tr><th scope="row">Team members</th><td t-foreach="rl_plans" t-as="plan" t-att-class="'pop' if plan['highlight'] else None"><t t-out="plan['team']"/></td></tr>
+    <tr><th scope="row">Backups kept</th><td t-foreach="rl_plans" t-as="plan" t-att-class="'pop' if plan['highlight'] else None"><t t-out="'%s days' % plan['backup_days']"/></td></tr>
+    <tr><th scope="row">Support</th><td t-foreach="rl_plans" t-as="plan" t-att-class="'pop' if plan['highlight'] else None"><t t-out="plan['support']"/></td></tr>
+    </tbody>
+    <tfoot><tr><th/><td t-foreach="rl_plans" t-as="plan" t-att-class="'pop' if plan['highlight'] else None"><a t-attf-class="rl-btn#{' d' if plan['highlight'] else ''}" t-att-href="rl_choose" t-attf-aria-label="Choose #{plan['name']}">Choose</a></td></tr></tfoot>
+  </table>
+  <p class="fine"><t t-if="rl_terms['currency']">Prices are in <t t-out="rl_terms['currency']"/>. </t>A worker is an Odoo process that answers your users. Workers are for production. Staging and development branches run with one worker each and don’t use up yours. Need more? <a href="/contactus">Talk to us</a>.</p>
+</section>
+
+<section class="band faq" id="faq"><h2>Before you connect</h2><div id="qs">
+  <div class="q open"><h3><button type="button" class="o_no_wait_lazy_js" aria-expanded="true" aria-controls="a0">Why was my module not upgraded?<i/></button></h3><div id="a0"><p>Upgrades follow the version in <code>__manifest__.py</code>. Raise it in the same commit. Code without a new version still goes live, but without a module upgrade.</p></div></div>
+  <div class="q open"><h3><button type="button" class="o_no_wait_lazy_js" aria-expanded="true" aria-controls="a1">What does a new branch start with?<i/></button></h3><div id="a1"><p>A clean Odoo database. To work on real data, copy production into it from the panel. Mail is caught and scheduled jobs are off in the copy.</p></div></div>
+  <div class="q"><h3><button type="button" class="o_no_wait_lazy_js" aria-expanded="false" aria-controls="a2">Can I bring my database from Odoo.sh?<i/></button></h3><div id="a2"><p>Yes. Upload a backup zip from Odoo or Odoo.sh, or a <code>pg_dump -Fc</code> file, made with the same Odoo version.</p></div></div>
+  <div class="q"><h3><button type="button" class="o_no_wait_lazy_js" aria-expanded="false" aria-controls="a3">What can you see on my GitHub?<i/></button></h3><div id="a3"><p>Only the repositories you give to our GitHub App. Each download uses a key for that one repository, and the key works for one hour.</p></div></div>
+  <div class="q"><h3><button type="button" class="o_no_wait_lazy_js" aria-expanded="false" aria-controls="a4">How do I use Enterprise?<i/></button></h3><div id="a4"><p>Choose Enterprise for the project and enter your own Odoo subscription code. We check it with Odoo and store it encrypted.</p></div></div>
+  <div class="q"><h3><button type="button" class="o_no_wait_lazy_js" aria-expanded="false" aria-controls="a5">What if I delete a branch in Git?<i/></button></h3><div id="a5"><p>Its Odoo stays until you delete it in the panel. Cleaning up in Git never removes a database.</p></div></div>
+</div></section>
+
+<div class="end" id="end">
+  <pre>git push</pre>
+  <div class="go"><p>Lilac takes it from there.</p><a class="rl-btn d" t-att-href="rl_start">Start free trial</a><a class="rl-btn o" href="/contactus">Book support</a></div>
+</div>
+</div>
+<div class="ft" role="contentinfo"><p>© <t t-out="datetime.date.today().year"/> Runodoo · Odoo is a trademark of Odoo S.A.</p><nav aria-label="Footer"><a href="/">For business</a><t t-call="website_runodoo.rl_links"/></nav></div>
+            </div>
+        </t>
+    </template>
+</odoo>

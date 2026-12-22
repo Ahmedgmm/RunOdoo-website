@@ -1,3 +1,5 @@
+from odoo.addons.payment.const import SENSITIVE_KEYS as PAYMENT_SENSITIVE_KEYS
+
 # https://docs.xpay.app/en/api-reference
 API_URL = "https://api.xpay.app"
 
@@ -28,3 +30,7 @@ WEBHOOK_TOLERANCE = 300
 
 # Key of the transaction reference in the XPay `metadata` objects.
 METADATA_REF = "odoo_reference"
+
+# Never logged: the webhook signing secret and the session/payment intent client secrets.
+SENSITIVE_KEYS = {"secret", "clientSecret"}
+PAYMENT_SENSITIVE_KEYS.update(SENSITIVE_KEYS)  # The request/response logs of `payment`.

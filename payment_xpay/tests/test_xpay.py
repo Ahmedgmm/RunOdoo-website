@@ -4,6 +4,8 @@ import json
 import time
 from unittest.mock import patch
 
+import requests
+
 from odoo.tests import tagged
 from odoo.tools import mute_logger
 
@@ -137,3 +139,17 @@ class TestXPay(XPayCommon, PaymentHttpCommon):
             {**refund, "metadata": {"odoo_reference": refund_tx.reference}}
         )
         self.assertEqual(refund_tx.state, "done")
+
+    def test_webhook_secret_is_not_logged(self):
+        response = requests.Response()
+        response.status_code = 201
+        response._content = b'{"id":"we_1","secret":"whsec_live_value"}'
+        with (
+            patch("odoo.addons.payment.models.payment_provider.requests.request",
+                  return_value=response),
+            patch.object(type(self.provider), "get_base_url", return_value="https://example.com"),
+            self.assertLogs("odoo.addons.payment.models.payment_provider", "INFO") as logs,
+        ):
+            self.provider.action_xpay_setup_webhook()
+        self.assertEqual(self.provider.xpay_webhook_secret, "whsec_live_value")
+        self.assertNotIn("whsec_live_value", "\n".join(logs.output))

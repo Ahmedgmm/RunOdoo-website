@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="wa_chat_view_form_helpdesk" model="ir.ui.view">
+        <field name="name">runodoo.wa.chat.form.helpdesk</field>
+        <field name="model">runodoo.wa.chat</field>
+        <field name="inherit_id" ref="runodoo_wa_gateway.wa_chat_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form/sheet" position="before">
+                <header>
+                    <button name="action_wa_create_ticket" type="object" string="Open a ticket" class="btn-primary"/>
+                    <button name="action_ai_toggle" type="object" string="Take over" invisible="not ai_enabled"/>
+                    <button name="action_ai_toggle" type="object" string="Back to the assistant" invisible="ai_enabled"/>
+                </header>
+            </xpath>
+            <div name="button_box" position="inside">
+                <button name="action_view_tickets" type="object" class="oe_stat_button" icon="fa-life-ring">
+                    <field name="ticket_count" widget="statinfo" string="Tickets"/>
+                </button>
+            </div>
+            <field name="last_incoming_date" position="after">
+                <field name="ai_enabled"/>
+                <field name="ai_last_decision"/>
+                <field name="ai_last_error" invisible="not ai_last_error"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="wa_chat_view_list_helpdesk" model="ir.ui.view">
+        <field name="name">runodoo.wa.chat.list.helpdesk</field>
+        <field name="model">runodoo.wa.chat</field>
+        <field name="inherit_id" ref="runodoo_wa_gateway.wa_chat_view_list"/>
+        <field name="arch" type="xml">
+            <field name="last_message_date" position="after">
+                <field name="ticket_count"/>
+                <field name="ai_last_decision" optional="show"/>
+                <field name="ai_enabled" optional="hide"/>
+            </field>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="wa_ai_view_form" model="ir.ui.view">
+        <field name="name">runodoo.helpdesk.wa.ai.form</field>
+        <field name="model">runodoo.helpdesk.wa.ai</field>
+        <field name="arch" type="xml">
+            <form string="WhatsApp Assistant">
+                <header>
+                    <button name="action_test" type="object" string="Test the AI" invisible="not ai_enabled"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group string="AI">
+                            <field name="ai_enabled" widget="boolean_toggle"/>
+                            <field name="model" invisible="not ai_enabled"/>
+                            <field name="api_key" password="True" groups="base.group_system" invisible="not ai_enabled"/>
+                            <field name="default_team_id"/>
+                            <field name="history_hours"/>
+                        </group>
+                        <group string="Follow-up">
+                            <field name="status_updates"/>
+                            <field name="reminder_hours"/>
+                            <field name="reminder_max"/>
+                            <field name="confirm_days"/>
+                            <label for="work_hour_start" string="Reminder hours"/>
+                            <div class="o_row">
+                                <field name="work_hour_start"/> – <field name="work_hour_end"/>
+                            </div>
+                            <field name="tz"/>
+                        </group>
+                    </group>
+                    <separator string="Company information for the AI"/>
+                    <field name="instructions" placeholder="What we sell, plans, office hours, common answers…"/>
+                    <div class="text-muted mt-2">
+                        The assistant only opens tickets and sends short messages. It never promises fixes, never
+                        shares other customers' data, and stops for a chat or ticket as soon as someone takes over.
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="wa_ai_view_list" model="ir.ui.view">
+        <field name="name">runodoo.helpdesk.wa.ai.list</field>
+        <field name="model">runodoo.helpdesk.wa.ai</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="ai_enabled"/>
+                <field name="model"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_wa_ai" model="ir.actions.act_window">
+        <field name="name">WhatsApp Assistant</field>
+        <field name="res_model">runodoo.helpdesk.wa.ai</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_wa_ai" name="WhatsApp Assistant" parent="runodoo_helpdesk.menu_helpdesk_config"
+              action="action_wa_ai" sequence="20"/>
+    <menuitem id="menu_wa_chats_helpdesk" name="WhatsApp Chats" parent="runodoo_helpdesk.menu_helpdesk_tickets"
+              action="runodoo_wa_gateway.action_wa_chat" sequence="10"/>
+</odoo>

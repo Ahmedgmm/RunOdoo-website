@@ -1,0 +1,5 @@
+id,name,model_id,group_id/id,operation,domain
+access_wa_ai_user,Helpdesk WhatsApp assistant: users,runodoo.helpdesk.wa.ai,runodoo_helpdesk.group_helpdesk_user,r,
+access_wa_ai_manager,Helpdesk WhatsApp assistant: managers,runodoo.helpdesk.wa.ai,runodoo_helpdesk.group_helpdesk_manager,crud,
+access_wa_chat_helpdesk,WhatsApp chat: helpdesk users,runodoo.wa.chat,runodoo_helpdesk.group_helpdesk_user,cru,
+access_wa_message_helpdesk,WhatsApp message: helpdesk users,runodoo.wa.message,runodoo_helpdesk.group_helpdesk_user,r,

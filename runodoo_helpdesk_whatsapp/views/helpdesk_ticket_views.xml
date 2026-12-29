@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ticket_view_form_wa" model="ir.ui.view">
+        <field name="name">runodoo.helpdesk.ticket.form.whatsapp</field>
+        <field name="model">runodoo.helpdesk.ticket</field>
+        <field name="inherit_id" ref="runodoo_helpdesk.ticket_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_assign_to_me']" position="after">
+                <button name="action_wa_take_over" type="object" string="Take over"
+                        invisible="not wa_chat_id or not wa_auto"
+                        help="Stop the automatic WhatsApp messages for this ticket and its chat."/>
+                <button name="action_wa_give_back" type="object" string="Back to the assistant"
+                        invisible="not wa_chat_id or wa_auto"/>
+            </xpath>
+            <div name="button_box" position="inside">
+                <button name="action_open_wa_chat" type="object" class="oe_stat_button" icon="fa-whatsapp"
+                        string="WhatsApp" invisible="not wa_chat_id"/>
+            </div>
+            <field name="partner_phone" position="after">
+                <field name="wa_chat_id" options="{'no_create': True}"/>
+                <field name="wa_auto" invisible="not wa_chat_id"/>
+            </field>
+            <xpath expr="//page[@name='timing']//field[@name='close_date']" position="after">
+                <field name="wa_last_in_date" invisible="not wa_chat_id"/>
+                <field name="wa_last_out_date" invisible="not wa_chat_id"/>
+                <field name="wa_reminder_count" invisible="not wa_chat_id"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

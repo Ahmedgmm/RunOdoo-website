@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="stage_view_form_wa" model="ir.ui.view">
+        <field name="name">runodoo.helpdesk.stage.form.whatsapp</field>
+        <field name="model">runodoo.helpdesk.stage</field>
+        <field name="inherit_id" ref="runodoo_helpdesk.stage_view_form"/>
+        <field name="arch" type="xml">
+            <field name="template_id" position="after">
+                <field name="wa_message"/>
+            </field>
+        </field>
+    </record>
+</odoo>

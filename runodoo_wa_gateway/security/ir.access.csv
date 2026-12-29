@@ -1,0 +1,8 @@
+id,name,model_id,group_id/id,operation,domain
+access_wa_account_user,WhatsApp connection: users,runodoo.wa.account,group_wa_user,r,
+access_wa_account_manager,WhatsApp connection: managers,runodoo.wa.account,group_wa_manager,ru,
+access_wa_connect_wizard,WhatsApp connect wizard,runodoo.wa.connect.wizard,group_wa_manager,crud,
+access_wa_chat_user,WhatsApp chat: users,runodoo.wa.chat,group_wa_user,cru,
+access_wa_chat_manager,WhatsApp chat: managers,runodoo.wa.chat,group_wa_manager,crud,
+access_wa_message_user,WhatsApp message: users,runodoo.wa.message,group_wa_user,r,
+access_wa_message_manager,WhatsApp message: managers,runodoo.wa.message,group_wa_manager,crud,

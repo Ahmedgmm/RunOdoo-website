@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cron_wa_helpdesk" model="ir.cron">
+        <field name="name">Helpdesk: WhatsApp assistant and follow-ups</field>
+        <field name="model_id" ref="runodoo_wa_gateway.model_runodoo_wa_chat"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_wa_helpdesk()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">15</field>
+        <field name="interval_type">minutes</field>
+    </record>
+
+    <data noupdate="1">
+        <record id="ai_main" model="runodoo.helpdesk.wa.ai">
+            <field name="name">RunOdoo Support Assistant</field>
+            <field name="default_team_id" ref="runodoo_helpdesk.team_technical"/>
+        </record>
+
+        <record id="runodoo_helpdesk.stage_new" model="runodoo.helpdesk.stage">
+            <field name="wa_message">none</field>
+        </record>
+        <record id="runodoo_helpdesk.stage_waiting" model="runodoo.helpdesk.stage">
+            <field name="wa_message">waiting</field>
+        </record>
+        <record id="runodoo_helpdesk.stage_solved" model="runodoo.helpdesk.stage">
+            <field name="wa_message">confirm</field>
+        </record>
+    </data>
+</odoo>

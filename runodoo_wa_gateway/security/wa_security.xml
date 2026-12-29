@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_groups_privilege_wa" model="res.groups.privilege">
+        <field name="name">WhatsApp</field>
+        <field name="sequence">40</field>
+        <field name="category_id" ref="base.module_category_productivity"/>
+    </record>
+
+    <record id="group_wa_user" model="res.groups">
+        <field name="name">User</field>
+        <field name="comment">Reads and answers WhatsApp chats.</field>
+        <field name="sequence">10</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="privilege_id" ref="res_groups_privilege_wa"/>
+    </record>
+
+    <record id="group_wa_manager" model="res.groups">
+        <field name="name">Administrator</field>
+        <field name="comment">Also connects / disconnects the WhatsApp number.</field>
+        <field name="sequence">20</field>
+        <field name="implied_ids" eval="[(4, ref('group_wa_user'))]"/>
+        <field name="privilege_id" ref="res_groups_privilege_wa"/>
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+</odoo>

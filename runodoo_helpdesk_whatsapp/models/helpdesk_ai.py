@@ -1,10 +1,11 @@
-"""The WhatsApp support assistant: settings and the Claude calls (same approach as Malaa's social_ai_agent).
+"""The WhatsApp support assistant: settings and the AI calls (Claude, or any OpenAI-compatible API such as NVIDIA).
 
 The AI only classifies chats and writes short messages. It never sees other customers' data: every prompt
 holds only the one chat / ticket it works on (public messages only, never internal notes).
 """
 import json
 import logging
+import re
 
 import pytz
 
@@ -22,6 +23,11 @@ AI_MODELS = [
 ]
 # Models accepting server-side refusal fallbacks (fallbacks="default").
 FALLBACK_MODELS = ('claude-opus-5-6', 'claude-opus-5-5', 'claude-sonnet-5-6')
+PROVIDERS = [('anthropic', 'Claude (Anthropic)'), ('openai', 'OpenAI-compatible API (NVIDIA, OpenRouter, vLLM…)')]
+COMPAT_BASE_URL = 'https://integrate.api.nvidia.com/v1'
+COMPAT_MODEL = 'nvidia/nemotron-3.5-super-vl-120b-a12b'
+JSON_ONLY = ('\n\nAnswer with one JSON object only (no text before or after, no code fence) that matches this '
+             'JSON schema:\n{schema}')
 PRIORITIES = ['0', '1', '2', '3']
 
 AI_RULES = """You are the WhatsApp support assistant of {company}. Human support staff do the actual work; \
@@ -117,9 +123,20 @@ class HelpdeskWaAi(models.Model):
     ai_enabled = fields.Boolean(
         'Use AI', default=True,
         help='Off: every new WhatsApp conversation opens a ticket and the automatic messages use fixed texts.')
+    provider = fields.Selection(PROVIDERS, 'AI provider', default='anthropic', required=True)
     api_key = fields.Char('Claude API key', groups='base.group_system', copy=False,
                           help='Empty: the key from odoo.conf (anthropic_api_key) is used, if any.')
     model = fields.Selection(AI_MODELS, 'AI model', default='claude-opus-5-6', required=True)
+    compat_api_key = fields.Char('API key', groups='base.group_system', copy=False,
+                                 help='Empty: the key from odoo.conf (ai_compat_api_key) is used, if any.')
+    compat_model = fields.Char('Model', default=COMPAT_MODEL, required=True,
+                               help='Model name as the service writes it, e.g. nvidia/nemotron-3.5-super-vl-120b-a12b.')
+    compat_base_url = fields.Char('API base URL', default=COMPAT_BASE_URL, required=True,
+                                  help='e.g. https://integrate.api.nvidia.com/v1')
+    compat_thinking = fields.Boolean(
+        'Think before answering', default=True,
+        help='Sends chat_template_kwargs.enable_thinking (NVIDIA / vLLM models). Turn off for services that '
+             'reject unknown parameters.')
     instructions = fields.Text(
         'Company information',
         help='What the company sells, plans, office hours, common answers... The AI only uses these facts.')
@@ -155,6 +172,8 @@ class HelpdeskWaAi(models.Model):
 
     def _api_key(self):
         self.ensure_one()
+        if self.provider == 'openai':
+            return self.sudo().compat_api_key or config.get('ai_compat_api_key') or ''
         return self.sudo().api_key or config.get('anthropic_api_key') or ''
 
     def _can_use_ai(self):
@@ -216,8 +235,10 @@ class HelpdeskWaAi(models.Model):
     # Claude
     # ------------------------------------------------------------------
     def _ai_generate(self, system, messages, schema):
-        """Ask Claude. Returns ``(data, refused)``; ``data`` follows ``schema``."""
+        """Ask the AI. Returns ``(data, refused)``; ``data`` follows ``schema``."""
         self.ensure_one()
+        if self.provider == 'openai':
+            return self._ai_generate_compat(system, messages, schema)
         key = self._api_key()
         if not key:
             raise UserError(self.env._('Set the Claude API key on the WhatsApp assistant "%s".', self.name))
@@ -255,6 +276,67 @@ class HelpdeskWaAi(models.Model):
             return json.loads(text), False
         except ValueError as e:
             raise UserError(self.env._('Claude answer is not valid JSON.')) from e
+
+    # ------------------------------------------------------------------
+    # OpenAI-compatible APIs (NVIDIA build.nvidia.com and others)
+    # ------------------------------------------------------------------
+    @api.model
+    def _parse_json_answer(self, text, schema):
+        """The JSON object of an answer (code fences / stray text around it are dropped)."""
+        text = re.sub(r'^```(?:json)?|```$', '', (text or '').strip(), flags=re.M).strip()
+        start, end = text.find('{'), text.rfind('}')
+        if start < 0 or end < start:
+            raise UserError(self.env._('The AI answer is not valid JSON.'))
+        try:
+            data = json.loads(text[start:end + 1])
+        except ValueError as e:
+            raise UserError(self.env._('The AI answer is not valid JSON.')) from e
+        if not isinstance(data, dict):
+            raise UserError(self.env._('The AI answer is not valid JSON.'))
+        defaults = {'boolean': False, 'string': ''}
+        for key, spec in schema['properties'].items():  # same keys and types as structured output gives
+            value = data.get(key, defaults.get(spec.get('type'), ''))
+            if spec.get('type') == 'boolean':
+                value = value if isinstance(value, bool) else str(value).strip().lower() == 'true'
+            elif not isinstance(value, str):
+                value = '' if value is None else str(value)
+            if spec.get('enum') and value not in spec['enum']:
+                value = spec['enum'][-1] if key == 'ticket_type' else spec['enum'][0]
+            data[key] = value
+        return {key: data[key] for key in schema['properties']}
+
+    def _ai_generate_compat(self, system, messages, schema):
+        self.ensure_one()
+        key = self._api_key()
+        if not key:
+            raise UserError(self.env._('Set the API key on the WhatsApp assistant "%s".', self.name))
+        try:
+            import openai  # noqa: PLC0415 - optional dependency, only for OpenAI-compatible APIs
+        except ImportError as e:
+            raise UserError(self.env._('The Python package "openai" is not installed on the server.')) from e
+        client = openai.OpenAI(base_url=self.compat_base_url or COMPAT_BASE_URL, api_key=key, timeout=120.0)
+        chat = [{'role': 'system', 'content': system + JSON_ONLY.format(schema=json.dumps(schema))}]
+        chat += [{'role': m['role'], 'content': m['content']} for m in messages]
+        kwargs = dict(model=self.compat_model or COMPAT_MODEL, messages=chat, temperature=0.6, top_p=0.95,
+                      max_tokens=16384 if self.compat_thinking else 2000)
+        if self.compat_thinking:
+            kwargs['extra_body'] = {'chat_template_kwargs': {'enable_thinking': True}}
+        try:
+            completion = client.chat.completions.create(**kwargs)
+        except openai.AuthenticationError as e:
+            raise UserError(self.env._('The AI API key is invalid.')) from e
+        except openai.RateLimitError as e:
+            raise UserError(self.env._('AI API rate limit reached, try again later.')) from e
+        except openai.APIStatusError as e:
+            raise UserError(self.env._('AI API error %(code)s: %(msg)s', code=e.status_code, msg=e.message)) from e
+        except openai.APIConnectionError as e:
+            raise UserError(self.env._('Cannot reach the AI API.')) from e
+        choice = completion.choices[0] if completion.choices else None
+        if not choice or choice.finish_reason == 'content_filter':
+            return None, True
+        if choice.finish_reason not in ('stop', None):  # 'length': cut off
+            raise UserError(self.env._('The AI gave no usable answer (%s).', choice.finish_reason))
+        return self._parse_json_answer(choice.message.content, schema), False
 
     def action_test(self):
         """Quick check of the key and the instructions."""

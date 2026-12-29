@@ -284,3 +284,86 @@ class TestConversation(HelpdeskWaCase):
         self._cron()
         self.assertIn(ticket.ticket_ref, self._texts()[-1])
         self.assertIn(self.s_progress.name, self._texts()[-1])
+
+
+class FakeOpenAI:
+    """Stands in for the ``openai`` package (not installed in the test venv)."""
+    calls = []
+    answer = ''
+    finish_reason = 'stop'
+
+    class APIStatusError(Exception):
+        status_code, message = 500, 'boom'
+
+    class AuthenticationError(APIStatusError):
+        pass
+
+    class RateLimitError(APIStatusError):
+        pass
+
+    class APIConnectionError(Exception):
+        pass
+
+    class OpenAI:
+        def __init__(self, base_url=None, api_key=None, timeout=None):
+            FakeOpenAI.calls.append({'base_url': base_url, 'api_key': api_key})
+            self.chat = self
+            self.completions = self
+
+        def create(self, **kwargs):
+            FakeOpenAI.calls.append(kwargs)
+            message = type('M', (), {'content': FakeOpenAI.answer})()
+            choice = type('C', (), {'message': message, 'finish_reason': FakeOpenAI.finish_reason})()
+            return type('R', (), {'choices': [choice]})()
+
+
+class TestCompatProvider(TransactionCase):
+
+    def setUp(self):
+        super().setUp()
+        FakeOpenAI.calls, FakeOpenAI.finish_reason = [], 'stop'
+        p = patch.dict('sys.modules', {'openai': FakeOpenAI})
+        p.start()
+        self.addCleanup(p.stop)
+        self.agent = self.env.ref('runodoo_helpdesk_whatsapp.ai_main')
+        self.agent.write({'provider': 'openai', 'compat_api_key': 'nv-key', 'ai_enabled': True})
+        self.types = self.env['runodoo.helpdesk.ticket.type'].search([])
+
+    def test_classify_via_compat_api(self):
+        down = self.env.ref('runodoo_helpdesk.type_env_down')
+        FakeOpenAI.answer = ('```json\n{"is_support": true, "ticket_type": "%s", "priority": "3", '
+                             '"subject": "Site down", "summary": "Errors.", "reply": "We opened a ticket."}\n```'
+                             % down.name)
+        data = self.agent._classify([('customer', 'my site is down')], self.types)
+        self.assertEqual((data['is_support'], data['ticket_type'], data['priority']), (True, down.name, '3'))
+        self.assertEqual(FakeOpenAI.calls[0], {'base_url': 'https://integrate.api.nvidia.com/v1', 'api_key': 'nv-key'})
+        req = FakeOpenAI.calls[1]
+        self.assertEqual(req['model'], 'nvidia/nemotron-3.5-super-vl-120b-a12b')
+        self.assertEqual(req['messages'][0]['role'], 'system')
+        self.assertIn('JSON schema', req['messages'][0]['content'])
+        self.assertIn('my site is down', req['messages'][1]['content'])
+        self.assertEqual(req['extra_body'], {'chat_template_kwargs': {'enable_thinking': True}})
+
+    def test_loose_answers_are_normalized(self):
+        FakeOpenAI.answer = 'Sure! {"is_support": "false", "ticket_type": "nonsense", "priority": 2, "reply": null}'
+        self.agent.compat_thinking = False
+        data = self.agent._classify([('customer', 'hi')], self.types)
+        self.assertEqual(data, {'is_support': False, 'ticket_type': 'other', 'priority': '2', 'subject': '',
+                                'summary': '', 'reply': ''})
+        self.assertNotIn('extra_body', FakeOpenAI.calls[1])
+
+    def test_errors(self):
+        FakeOpenAI.answer = 'no json here'
+        with self.assertRaisesRegex(UserError, 'JSON'):
+            self.agent._classify([('customer', 'hi')], self.types)
+        FakeOpenAI.finish_reason = 'content_filter'
+        self.assertIsNone(self.agent._classify([('customer', 'hi')], self.types))
+        self.agent.compat_api_key = False
+        self.assertFalse(self.agent._can_use_ai())
+        with patch.dict(config.options, {'ai_compat_api_key': 'from-conf'}):
+            self.assertTrue(self.agent._can_use_ai())
+
+    def test_claude_still_selectable(self):
+        self.agent.provider = 'anthropic'
+        self.agent.api_key = False
+        self.assertFalse(self.agent._can_use_ai())  # Claude key, not the OpenAI-compatible one

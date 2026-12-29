@@ -15,8 +15,15 @@
                     <group>
                         <group string="AI">
                             <field name="ai_enabled" widget="boolean_toggle"/>
-                            <field name="model" invisible="not ai_enabled"/>
-                            <field name="api_key" password="True" groups="base.group_system" invisible="not ai_enabled"/>
+                            <field name="provider" invisible="not ai_enabled" widget="radio"/>
+                            <field name="model" invisible="not ai_enabled or provider != 'anthropic'"/>
+                            <field name="api_key" password="True" groups="base.group_system"
+                                   invisible="not ai_enabled or provider != 'anthropic'"/>
+                            <field name="compat_base_url" invisible="not ai_enabled or provider != 'openai'"/>
+                            <field name="compat_model" invisible="not ai_enabled or provider != 'openai'"/>
+                            <field name="compat_api_key" password="True" groups="base.group_system"
+                                   invisible="not ai_enabled or provider != 'openai'"/>
+                            <field name="compat_thinking" invisible="not ai_enabled or provider != 'openai'"/>
                             <field name="default_team_id"/>
                             <field name="history_hours"/>
                         </group>
@@ -50,7 +57,7 @@
             <list>
                 <field name="name"/>
                 <field name="ai_enabled"/>
-                <field name="model"/>
+                <field name="provider"/>
             </list>
         </field>
     </record>

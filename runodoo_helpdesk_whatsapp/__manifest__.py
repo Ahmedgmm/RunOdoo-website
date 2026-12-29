@@ -1,6 +1,6 @@
 {
     'name': 'Helpdesk WhatsApp + AI',
-    'version': '20.0.1.0.0',
+    'version': '20.0.1.1.0',
     'category': 'Services/Helpdesk',
     'summary': 'WhatsApp support: AI spots support requests, opens tickets and follows up',
     'description': """
@@ -16,7 +16,7 @@ WhatsApp channel for the Helpdesk (through runodoo_wa_gateway).
 - Without an API key the module still works: every new conversation opens a ticket and the messages
   use fixed texts.
 
-Needs the Python package ``anthropic`` (requirements.txt) for the AI part.
+AI provider: Claude (package ``anthropic``) or any OpenAI-compatible API such as NVIDIA (package ``openai``); both in requirements.txt.
 """,
     'author': 'Run Odoo',
     'license': 'LGPL-3',

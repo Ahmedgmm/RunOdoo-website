@@ -1,0 +1,15 @@
+id,name,model_id,group_id/id,operation,domain
+access_ticket_user,Helpdesk ticket: users,runodoo.helpdesk.ticket,group_helpdesk_user,cru,
+access_ticket_manager,Helpdesk ticket: managers,runodoo.helpdesk.ticket,group_helpdesk_manager,crud,
+access_ticket_portal,Helpdesk ticket: portal sees own company tickets,runodoo.helpdesk.ticket,base.group_portal,r,"[('commercial_partner_id', '=', user.partner_id.commercial_partner_id.id)]"
+access_ticket_company,Helpdesk ticket: multi-company,runodoo.helpdesk.ticket,,crud,"[('company_id', 'in', company_ids + [False])]"
+access_team_user,Helpdesk team: users,runodoo.helpdesk.team,group_helpdesk_user,r,
+access_team_manager,Helpdesk team: managers,runodoo.helpdesk.team,group_helpdesk_manager,crud,
+access_team_company,Helpdesk team: multi-company,runodoo.helpdesk.team,,crud,"[('company_id', 'in', company_ids)]"
+access_stage_user,Helpdesk stage: users,runodoo.helpdesk.stage,group_helpdesk_user,r,
+access_stage_manager,Helpdesk stage: managers,runodoo.helpdesk.stage,group_helpdesk_manager,crud,
+access_tag_user,Helpdesk tag: users,runodoo.helpdesk.tag,group_helpdesk_user,cr,
+access_tag_manager,Helpdesk tag: managers,runodoo.helpdesk.tag,group_helpdesk_manager,crud,
+access_type_user,Helpdesk type: users,runodoo.helpdesk.ticket.type,group_helpdesk_user,r,
+access_type_manager,Helpdesk type: managers,runodoo.helpdesk.ticket.type,group_helpdesk_manager,crud,
+access_stage_portal,Helpdesk stage: portal,runodoo.helpdesk.stage,base.group_portal,r,

@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mt_ticket_new" model="mail.message.subtype">
+        <field name="name">Ticket Created</field>
+        <field name="res_model">runodoo.helpdesk.ticket</field>
+        <field name="default" eval="False"/>
+        <field name="hidden" eval="True"/>
+        <field name="description">Ticket created</field>
+    </record>
+    <record id="mt_ticket_stage" model="mail.message.subtype">
+        <field name="name">Stage Changed</field>
+        <field name="res_model">runodoo.helpdesk.ticket</field>
+        <field name="default" eval="False"/>
+        <field name="description">Stage changed</field>
+    </record>
+    <record id="mt_team_ticket_new" model="mail.message.subtype">
+        <field name="name">Ticket Created</field>
+        <field name="res_model">runodoo.helpdesk.team</field>
+        <field name="default" eval="True"/>
+        <field name="parent_id" ref="mt_ticket_new"/>
+        <field name="relation_field">team_id</field>
+    </record>
+
+    <data noupdate="1">
+        <record id="seq_ticket" model="ir.sequence">
+            <field name="name">Helpdesk ticket</field>
+            <field name="code">runodoo.helpdesk.ticket</field>
+            <field name="prefix">T-</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="stage_new" model="runodoo.helpdesk.stage">
+            <field name="name">New</field>
+            <field name="sequence">1</field>
+        </record>
+        <record id="stage_in_progress" model="runodoo.helpdesk.stage">
+            <field name="name">In Progress</field>
+            <field name="sequence">2</field>
+        </record>
+        <record id="stage_waiting" model="runodoo.helpdesk.stage">
+            <field name="name">Waiting for Customer</field>
+            <field name="sequence">3</field>
+        </record>
+        <record id="stage_solved" model="runodoo.helpdesk.stage">
+            <field name="name">Solved</field>
+            <field name="sequence">4</field>
+            <field name="fold" eval="True"/>
+        </record>
+        <record id="stage_cancelled" model="runodoo.helpdesk.stage">
+            <field name="name">Cancelled</field>
+            <field name="sequence">5</field>
+            <field name="fold" eval="True"/>
+        </record>
+
+        <record id="team_technical" model="runodoo.helpdesk.team">
+            <field name="name">Technical Support</field>
+            <field name="sequence">1</field>
+            <field name="color">4</field>
+            <field name="assign_method">balanced</field>
+            <field name="member_ids" eval="[(6, 0, [ref('base.user_admin')])]"/>
+            <field name="stage_ids" eval="[(6, 0, [ref('stage_new'), ref('stage_in_progress'), ref('stage_waiting'), ref('stage_solved'), ref('stage_cancelled')])]"/>
+        </record>
+        <record id="team_billing" model="runodoo.helpdesk.team">
+            <field name="name">Billing</field>
+            <field name="sequence">2</field>
+            <field name="color">10</field>
+            <field name="assign_method">randomly</field>
+            <field name="member_ids" eval="[(6, 0, [ref('base.user_admin')])]"/>
+            <field name="stage_ids" eval="[(6, 0, [ref('stage_new'), ref('stage_in_progress'), ref('stage_waiting'), ref('stage_solved'), ref('stage_cancelled')])]"/>
+        </record>
+        <record id="team_sales" model="runodoo.helpdesk.team">
+            <field name="name">Sales &amp; Onboarding</field>
+            <field name="sequence">3</field>
+            <field name="color">2</field>
+            <field name="assign_method">randomly</field>
+            <field name="member_ids" eval="[(6, 0, [ref('base.user_admin')])]"/>
+            <field name="stage_ids" eval="[(6, 0, [ref('stage_new'), ref('stage_in_progress'), ref('stage_waiting'), ref('stage_solved'), ref('stage_cancelled')])]"/>
+        </record>
+
+        <record id="type_env_down" model="runodoo.helpdesk.ticket.type">
+            <field name="name">My system is down</field>
+            <field name="sequence">1</field>
+            <field name="team_id" ref="team_technical"/>
+        </record>
+        <record id="type_deploy" model="runodoo.helpdesk.ticket.type">
+            <field name="name">Build / deploy problem</field>
+            <field name="sequence">2</field>
+            <field name="team_id" ref="team_technical"/>
+        </record>
+        <record id="type_modules" model="runodoo.helpdesk.ticket.type">
+            <field name="name">Modules / Odoo question</field>
+            <field name="sequence">3</field>
+            <field name="team_id" ref="team_technical"/>
+        </record>
+        <record id="type_billing" model="runodoo.helpdesk.ticket.type">
+            <field name="name">Billing / invoice</field>
+            <field name="sequence">4</field>
+            <field name="team_id" ref="team_billing"/>
+        </record>
+        <record id="type_sales" model="runodoo.helpdesk.ticket.type">
+            <field name="name">Plans, moving to RunOdoo, other</field>
+            <field name="sequence">5</field>
+            <field name="team_id" ref="team_sales"/>
+        </record>
+    </data>
+</odoo>

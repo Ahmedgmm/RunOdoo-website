@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="portal_breadcrumbs_ticket" inherit_id="portal.portal_breadcrumbs" priority="45">
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <li t-if="page_name == 'ticket' and not ticket" class="breadcrumb-item active">Tickets</li>
+            <li t-if="page_name == 'ticket' and ticket" class="breadcrumb-item"><a href="/my/tickets">Tickets</a></li>
+            <li t-if="page_name == 'ticket' and ticket" class="breadcrumb-item active" t-out="ticket.ticket_ref"/>
+            <li t-if="page_name == 'ticket_new'" class="breadcrumb-item"><a href="/my/tickets">Tickets</a></li>
+            <li t-if="page_name == 'ticket_new'" class="breadcrumb-item active">New</li>
+        </xpath>
+    </template>
+
+    <template id="ticket_stage_badge" name="Ticket stage badge">
+        <span t-attf-class="badge rounded-pill #{'text-bg-success' if ticket.stage_id.fold else 'text-bg-info'}"
+              t-out="ticket.stage_id.name"/>
+    </template>
+
+    <template id="portal_my_tickets" name="My Tickets">
+        <t t-call="portal.portal_layout" breadcrumbs_searchbar="True">
+            <t t-call="portal.portal_searchbar" breadcrumbs_searchbar="True" title.translate="Tickets"/>
+            <div class="d-flex justify-content-end mb-3">
+                <a href="/my/tickets/new" class="btn btn-primary"><i class="fa fa-plus me-1"/>New ticket</a>
+            </div>
+            <div t-if="not tickets" class="alert alert-info" role="alert">
+                No tickets here. Need help? <a href="/my/tickets/new">Open a ticket</a>.
+            </div>
+            <t t-if="tickets" t-call="portal.portal_table">
+                <thead>
+                    <tr>
+                        <th>Ticket</th>
+                        <th>Subject</th>
+                        <th class="d-none d-md-table-cell">Team</th>
+                        <th class="d-none d-md-table-cell">Opened</th>
+                        <th class="text-end">Stage</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <t t-foreach="tickets" t-as="ticket">
+                        <tr>
+                            <td><a t-att-href="ticket.get_portal_url()" t-out="ticket.ticket_ref"/></td>
+                            <td class="text-wrap">
+                                <a t-att-href="ticket.get_portal_url()" t-out="ticket.name"/>
+                                <span t-if="ticket.priority == '3'" class="badge text-bg-danger ms-1">Urgent</span>
+                            </td>
+                            <td class="d-none d-md-table-cell" t-out="ticket.sudo().team_id.name"/>
+                            <td class="d-none d-md-table-cell"><span t-field="ticket.create_date" t-options="{'widget': 'date'}"/></td>
+                            <td class="text-end"><t t-call="runodoo_helpdesk.ticket_stage_badge"/></td>
+                        </tr>
+                    </t>
+                </tbody>
+            </t>
+        </t>
+    </template>
+
+    <template id="portal_my_ticket" name="My Ticket" inherit_id="portal.portal_sidebar" primary="True">
+        <xpath expr="//div[hasclass('o_portal_sidebar')]" position="inside">
+            <t t-set="title" t-value="ticket.name"/>
+            <div class="row">
+                <t t-set="entries">
+                    <div class="d-flex flex-column gap-4">
+                        <div>
+                            <h6><small class="text-muted">Stage</small></h6>
+                            <t t-call="runodoo_helpdesk.ticket_stage_badge"/>
+                        </div>
+                        <div t-if="ticket.sudo().user_id">
+                            <h6><small class="text-muted">Handled by</small></h6>
+                            <t t-call="portal.portal_my_contact"
+                               _contact_no_card="True"
+                               _contact_avatar="image_data_uri(ticket.sudo().user_id.avatar_128)"
+                               _contact_name="ticket.sudo().user_id.name"/>
+                        </div>
+                        <form t-if="can_close" t-att-action="'/my/tickets/%s/close' % ticket.id" method="post">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <input type="hidden" name="access_token" t-att-value="ticket.access_token"/>
+                            <button type="submit" class="btn btn-secondary w-100">
+                                <i class="fa fa-check me-1"/>Close this ticket
+                            </button>
+                            <small class="text-muted d-block mt-1">Problem solved? Close it. You can still reply later.</small>
+                        </form>
+                    </div>
+                </t>
+                <t t-call="portal.portal_record_sidebar" classes.f="col-lg-3 d-print-none" entries="entries"/>
+                <div class="o_portal_content col-12 col-lg-9">
+                    <div id="card_header" class="mb-3">
+                        <h3 class="mb-1">
+                            <span t-field="ticket.name"/>
+                            <small class="text-muted">(<t t-out="ticket.ticket_ref"/>)</small>
+                        </h3>
+                        <div class="text-muted small">
+                            <span t-out="ticket.sudo().team_id.name"/>
+                            <t t-if="ticket.sudo().ticket_type_id"> · <span t-out="ticket.sudo().ticket_type_id.name"/></t>
+                            · Opened <span t-field="ticket.create_date" t-options="{'widget': 'date'}"/>
+                            · <span t-out="priority_labels.get(ticket.priority)"/>
+                        </div>
+                    </div>
+                    <div t-if="not is_html_empty(ticket.description)" class="mb-4">
+                        <h5 class="mb-1">Description</h5>
+                        <hr class="mt-1 mb-2"/>
+                        <div class="py-1 px-2 bg-100 small overflow-auto" t-field="ticket.description"/>
+                    </div>
+                    <hr/>
+                    <div id="ticket_chat" data-anchor="true">
+                        <t t-call="portal.message_thread" token="ticket.access_token"/>
+                    </div>
+                </div>
+            </div>
+        </xpath>
+    </template>
+
+    <template id="portal_new_ticket" name="New Ticket">
+        <t t-call="portal.portal_layout">
+            <t t-set="o_portal_fullwidth_alert" t-value="False"/>
+            <div class="row justify-content-center my-3">
+                <div class="col-lg-8">
+                    <h3>Open a support ticket</h3>
+                    <p class="text-muted">Tell us what is wrong. We answer here and by e-mail.</p>
+                    <div t-if="error.get('team')" class="alert alert-danger" t-out="error['team']"/>
+                    <form action="/my/tickets/new" method="post" enctype="multipart/form-data">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <input t-if="form.get('channel')" type="hidden" name="channel" t-att-value="form.get('channel')"/>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold" for="ticket_type_id">What is it about?</label>
+                            <select class="form-select" name="ticket_type_id" id="ticket_type_id">
+                                <t t-foreach="ticket_types" t-as="ttype">
+                                    <option t-att-value="ttype.id" t-att-selected="str(ttype.id) == form.get('ticket_type_id')"
+                                            t-out="ttype.name"/>
+                                </t>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold" for="name">Subject</label>
+                            <input type="text" name="name" id="name" maxlength="200" required="required"
+                                   t-attf-class="form-control #{'is-invalid' if error.get('name') else ''}"
+                                   t-att-value="form.get('name')" placeholder="e.g. My website shows an error"/>
+                            <div t-if="error.get('name')" class="invalid-feedback" t-out="error['name']"/>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold" for="description">Details</label>
+                            <textarea name="description" id="description" rows="7" class="form-control"
+                                      placeholder="What happened, since when, what you already tried…"><t t-out="form.get('description') or ''"/></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold" for="attachments">Screenshots or files <small class="text-muted fw-normal">(up to 5, 10 MB each)</small></label>
+                            <input type="file" name="attachments" id="attachments" class="form-control" multiple="multiple"/>
+                        </div>
+                        <div class="form-check mb-4">
+                            <input class="form-check-input" type="checkbox" name="urgent" id="urgent" value="1"
+                                   t-att-checked="form.get('urgent')"/>
+                            <label class="form-check-label" for="urgent">My business is blocked (high priority)</label>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Send</button>
+                        <a href="/my/tickets" class="btn btn-link">Cancel</a>
+                    </form>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

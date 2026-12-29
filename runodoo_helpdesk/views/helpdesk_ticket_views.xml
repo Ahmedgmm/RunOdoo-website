@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ticket_view_search" model="ir.ui.view">
+        <field name="name">runodoo.helpdesk.ticket.search</field>
+        <field name="model">runodoo.helpdesk.ticket</field>
+        <field name="arch" type="xml">
+            <search string="Tickets">
+                <field name="name" string="Ticket" filter_domain="['|', ('name', 'ilike', self), ('ticket_ref', 'ilike', self)]"/>
+                <field name="partner_id" operator="child_of"/>
+                <field name="partner_email"/>
+                <field name="partner_phone"/>
+                <field name="user_id"/>
+                <field name="team_id"/>
+                <field name="tag_ids"/>
+                <field name="ticket_type_id"/>
+                <field name="stage_id"/>
+                <filter string="My Tickets" name="my_ticket" domain="[('user_id', '=', uid)]"/>
+                <filter string="Followed" name="followed" domain="[('message_is_follower', '=', True)]"/>
+                <filter string="Unassigned" name="unassigned" domain="[('user_id', '=', False)]"/>
+                <separator/>
+                <filter string="Open" name="open" domain="[('stage_id.fold', '=', False)]"/>
+                <filter string="Closed" name="closed" domain="[('stage_id.fold', '=', True)]"/>
+                <separator/>
+                <filter string="Urgent" name="urgent" domain="[('priority', '=', '3')]"/>
+                <filter string="High priority" name="high_priority" domain="[('priority', 'in', ['2', '3'])]"/>
+                <filter string="Blocked" name="blocked" domain="[('kanban_state', '=', 'blocked')]"/>
+                <separator/>
+                <filter string="Unread Messages" name="message_needaction" domain="[('message_needaction', '=', True)]"/>
+                <filter string="Created on" name="filter_create_date" date="create_date"/>
+                <filter string="Closed on" name="filter_close_date" date="close_date"/>
+                <separator/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter string="Assigned to" name="group_user" context="{'group_by': 'user_id'}"/>
+                    <filter string="Team" name="group_team" context="{'group_by': 'team_id'}"/>
+                    <filter string="Stage" name="group_stage" context="{'group_by': 'stage_id'}"/>
+                    <filter string="Type" name="group_type" context="{'group_by': 'ticket_type_id'}"/>
+                    <filter string="Priority" name="group_priority" context="{'group_by': 'priority'}"/>
+                    <filter string="Channel" name="group_channel" context="{'group_by': 'channel'}"/>
+                    <filter string="Customer" name="group_partner" context="{'group_by': 'commercial_partner_id'}"/>
+                    <filter string="Created on" name="group_create_date" context="{'group_by': 'create_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="ticket_view_kanban" model="ir.ui.view">
+        <field name="name">runodoo.helpdesk.ticket.kanban</field>
+        <field name="model">runodoo.helpdesk.ticket</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="stage_id" highlight_color="color" class="o_helpdesk_ticket_kanban"
+                    quick_create_view="runodoo_helpdesk.ticket_view_form_quick_create" sample="1">
+                <field name="stage_id" options='{"group_by_tooltip": {"description": "Description"}}'/>
+                <field name="legend_blocked"/>
+                <field name="legend_done"/>
+                <field name="legend_normal"/>
+                <progressbar field="kanban_state" colors='{"done": "success", "blocked": "danger", "normal": "200"}'/>
+                <templates>
+                    <t t-name="menu">
+                        <a t-if="widget.editable" role="menuitem" type="open" class="dropdown-item">Edit</a>
+                        <a t-if="widget.deletable" role="menuitem" type="delete" class="dropdown-item">Delete</a>
+                        <field name="color" widget="kanban_color_picker"/>
+                    </t>
+                    <t t-name="card">
+                        <div class="d-flex">
+                            <field name="name" class="fw-bold fs-5 text-truncate"/>
+                        </div>
+                        <div class="text-muted small d-flex gap-1">
+                            <field name="ticket_ref"/>
+                            <t t-if="record.ticket_type_id.raw_value">· <field name="ticket_type_id"/></t>
+                        </div>
+                        <field name="partner_id" class="text-muted text-truncate"/>
+                        <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
+                        <footer>
+                            <div class="d-flex align-items-center gap-1">
+                                <field name="priority" widget="priority"/>
+                                <field name="activity_ids" widget="kanban_activity"/>
+                                <field name="channel" widget="badge" class="small" invisible="channel == 'internal'"/>
+                            </div>
+                            <div class="d-flex ms-auto align-items-center gap-1">
+                                <field name="kanban_state" widget="state_selection"/>
+                                <field name="user_id" widget="many2one_avatar_user"/>
+                            </div>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="ticket_view_list" model="ir.ui.view">
+        <field name="name">runodoo.helpdesk.ticket.list</field>
+        <field name="model">runodoo.helpdesk.ticket</field>
+        <field name="arch" type="xml">
+            <list string="Tickets" multi_edit="1" sample="1">
+                <field name="priority" widget="priority" optional="show" nolabel="1"/>
+                <field name="ticket_ref" optional="show"/>
+                <field name="name"/>
+                <field name="team_id" optional="show"/>
+                <field name="user_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="partner_id" optional="show"/>
+                <field name="ticket_type_id" optional="hide"/>
+                <field name="channel" optional="hide"/>
+                <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color'}" optional="hide"/>
+                <field name="activity_ids" widget="list_activity" optional="show"/>
+                <field name="create_date" string="Created on" widget="remaining_days" optional="hide"/>
+                <field name="stage_id" optional="show"/>
+                <field name="kanban_state" widget="state_selection" optional="show" nolabel="1"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="ticket_view_form" model="ir.ui.view">
+        <field name="name">runodoo.helpdesk.ticket.form</field>
+        <field name="model">runodoo.helpdesk.ticket</field>
+        <field name="arch" type="xml">
+            <form string="Ticket">
+                <field name="legend_blocked" invisible="1"/>
+                <field name="legend_done" invisible="1"/>
+                <field name="legend_normal" invisible="1"/>
+                <field name="fold" invisible="1"/>
+                <header>
+                    <button name="action_assign_to_me" type="object" string="Assign to me" class="btn-primary"
+                            invisible="user_id" data-hotkey="a"/>
+                    <field name="stage_id" widget="statusbar" options="{'clickable': '1', 'fold_field': 'fold'}"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_partner_tickets" type="object" class="oe_stat_button"
+                                icon="fa-life-ring" invisible="not partner_id">
+                            <field name="partner_ticket_count" widget="statinfo" string="Tickets"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <div class="oe_title">
+                        <div class="text-muted"><field name="ticket_ref" readonly="1"/></div>
+                        <h1 class="d-flex gap-2">
+                            <field name="priority" widget="priority" class="me-2"/>
+                            <field name="name" placeholder="e.g. My website shows an error"/>
+                            <field name="kanban_state" widget="state_selection" class="ms-auto"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group name="ticket_main">
+                            <field name="team_id" options="{'no_create': True}"/>
+                            <field name="user_id" widget="many2one_avatar_user" options="{'no_create': True}"/>
+                            <field name="ticket_type_id" options="{'no_create': True}"/>
+                            <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color', 'no_create_edit': True}"/>
+                            <field name="channel"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group name="ticket_customer">
+                            <field name="partner_id" widget="res_partner_many2one"
+                                   context="{'res_partner_search_mode': 'customer', 'show_vat': True}"/>
+                            <field name="partner_name" invisible="partner_id"/>
+                            <field name="partner_email" widget="email"/>
+                            <field name="partner_phone" widget="phone"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Description" name="description">
+                            <field name="description" placeholder="Describe the problem, steps to reproduce, screenshots…"
+                                   options="{'collaborative': true}"/>
+                        </page>
+                        <page string="Timing" name="timing">
+                            <group>
+                                <group>
+                                    <field name="create_date" string="Opened on" readonly="1"/>
+                                    <field name="assign_date" readonly="1"/>
+                                    <field name="date_last_stage_update" readonly="1"/>
+                                    <field name="close_date" readonly="1"/>
+                                </group>
+                                <group>
+                                    <field name="open_hours"/>
+                                    <field name="assign_hours" widget="float_time"/>
+                                    <field name="close_hours" widget="float_time"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter reload_on_follower="True"/>
+            </form>
+        </field>
+    </record>
+
+    <record id="ticket_view_form_quick_create" model="ir.ui.view">
+        <field name="name">runodoo.helpdesk.ticket.form.quick_create</field>
+        <field name="model">runodoo.helpdesk.ticket</field>
+        <field name="priority">1000</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="name" string="Ticket title" placeholder="e.g. Cannot sign in"/>
+                    <field name="partner_id" widget="res_partner_many2one" placeholder="Customer"/>
+                    <field name="user_id" widget="many2one_avatar_user" options="{'no_create': True}"/>
+                    <field name="team_id" invisible="1"/>
+                </group>
+            </form>
+        </field>
+    </record>
+
+    <record id="ticket_view_pivot" model="ir.ui.view">
+        <field name="name">runodoo.helpdesk.ticket.pivot</field>
+        <field name="model">runodoo.helpdesk.ticket</field>
+        <field name="arch" type="xml">
+            <pivot string="Tickets analysis" sample="1">
+                <field name="team_id" type="row"/>
+                <field name="stage_id" type="col"/>
+                <field name="close_hours" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="ticket_view_graph" model="ir.ui.view">
+        <field name="name">runodoo.helpdesk.ticket.graph</field>
+        <field name="model">runodoo.helpdesk.ticket</field>
+        <field name="arch" type="xml">
+            <graph string="Tickets" sample="1">
+                <field name="create_date" interval="week"/>
+                <field name="team_id"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="ticket_view_calendar" model="ir.ui.view">
+        <field name="name">runodoo.helpdesk.ticket.calendar</field>
+        <field name="model">runodoo.helpdesk.ticket</field>
+        <field name="arch" type="xml">
+            <calendar string="Tickets" date_start="create_date" color="user_id" mode="month" quick_create="0">
+                <field name="partner_id"/>
+                <field name="stage_id"/>
+                <field name="priority" widget="priority"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="ticket_view_activity" model="ir.ui.view">
+        <field name="name">runodoo.helpdesk.ticket.activity</field>
+        <field name="model">runodoo.helpdesk.ticket</field>
+        <field name="arch" type="xml">
+            <activity string="Tickets">
+                <field name="user_id"/>
+                <templates>
+                    <div t-name="activity-box" class="d-flex w-100">
+                        <field name="user_id" widget="many2one_avatar_user"/>
+                        <div class="flex-grow-1">
+                            <field name="name" class="o_text_block o_text_bold"/>
+                            <field name="ticket_ref" class="text-muted"/>
+                        </div>
+                    </div>
+                </templates>
+            </activity>
+        </field>
+    </record>
+
+    <!-- Actions -->
+    <record id="action_ticket_team" model="ir.actions.act_window">
+        <field name="name">Tickets</field>
+        <field name="res_model">runodoo.helpdesk.ticket</field>
+        <field name="view_mode">kanban,list,form,calendar,pivot,graph,activity</field>
+        <field name="search_view_id" ref="ticket_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No tickets found. Let's create one!</p>
+            <p>Customers open tickets from the website portal, WhatsApp or the control panel.</p>
+        </field>
+    </record>
+
+    <record id="action_ticket_my" model="ir.actions.act_window">
+        <field name="name">My Tickets</field>
+        <field name="res_model">runodoo.helpdesk.ticket</field>
+        <field name="view_mode">list,kanban,form,calendar,pivot,graph,activity</field>
+        <field name="search_view_id" ref="ticket_view_search"/>
+        <field name="context">{'search_default_my_ticket': 1, 'search_default_open': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No tickets assigned to you.</p>
+        </field>
+    </record>
+
+    <record id="action_ticket_all" model="ir.actions.act_window">
+        <field name="name">All Tickets</field>
+        <field name="res_model">runodoo.helpdesk.ticket</field>
+        <field name="view_mode">list,kanban,form,calendar,pivot,graph,activity</field>
+        <field name="search_view_id" ref="ticket_view_search"/>
+        <field name="context">{'search_default_open': 1}</field>
+    </record>
+
+    <record id="action_ticket_analysis" model="ir.actions.act_window">
+        <field name="name">Tickets Analysis</field>
+        <field name="res_model">runodoo.helpdesk.ticket</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="search_view_id" ref="ticket_view_search"/>
+        <field name="context">{'active_test': False}</field>
+    </record>
+</odoo>

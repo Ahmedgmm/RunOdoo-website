@@ -1,0 +1,6 @@
+.o_helpdesk_team_kanban .o_helpdesk_team_counters a {
+    padding: 2px 0;
+    border-bottom: 1px solid var(--border-color, #e7e9ed);
+    color: inherit;
+    &:hover { color: var(--primary, #714B67); }
+}

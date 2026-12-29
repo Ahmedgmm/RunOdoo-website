@@ -87,6 +87,8 @@ class HelpdeskTicket(models.Model):
         if not (text or '').strip():
             return
         agent = self.env['runodoo.helpdesk.wa.ai']._get()
+        if agent and agent.read_only:
+            return  # the assistant never writes to the customer
         author = agent._get_partner() if agent else self.env.ref('base.partner_root')
         self.sudo().message_post(body=plaintext2html(text.strip()), author_id=author.id,
                                  message_type='comment', subtype_xmlid='mail.mt_comment')
@@ -142,6 +144,9 @@ class HelpdeskTicket(models.Model):
     @api.model
     def _wa_cron_followups(self, agent):
         now = fields.Datetime.now()
+        if agent and agent.read_only:  # no status updates / reminders / confirmations (and no AI calls for them)
+            self.search([('wa_update_pending', '=', True)]).write({'wa_update_pending': False})
+            return
         for ticket in self.search([('wa_update_pending', '=', True), ('wa_chat_id', '!=', False)], limit=200):
             ticket._wa_safe(ticket._wa_send_update, agent)
         if not agent or agent.reminder_max <= 0 or not agent._in_work_hours():

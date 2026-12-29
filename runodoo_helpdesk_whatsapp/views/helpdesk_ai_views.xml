@@ -28,15 +28,16 @@
                             <field name="history_hours"/>
                         </group>
                         <group string="Follow-up">
-                            <field name="status_updates"/>
-                            <field name="reminder_hours"/>
-                            <field name="reminder_max"/>
-                            <field name="confirm_days"/>
-                            <label for="work_hour_start" string="Reminder hours"/>
-                            <div class="o_row">
+                            <field name="read_only" widget="boolean_toggle"/>
+                            <field name="status_updates" invisible="read_only"/>
+                            <field name="reminder_hours" invisible="read_only"/>
+                            <field name="reminder_max" invisible="read_only"/>
+                            <field name="confirm_days" invisible="read_only"/>
+                            <label for="work_hour_start" string="Reminder hours" invisible="read_only"/>
+                            <div class="o_row" invisible="read_only">
                                 <field name="work_hour_start"/> – <field name="work_hour_end"/>
                             </div>
-                            <field name="tz"/>
+                            <field name="tz" invisible="read_only"/>
                         </group>
                     </group>
                     <separator string="Company information for the AI"/>

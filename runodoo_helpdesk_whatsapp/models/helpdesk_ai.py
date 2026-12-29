@@ -145,6 +145,11 @@ class HelpdeskWaAi(models.Model):
     default_team_id = fields.Many2one('runodoo.helpdesk.team', 'Default team',
                                       help='For tickets whose type has no team (and when the AI is off).')
     history_hours = fields.Integer('Read the chat of the last (hours)', default=48)
+    read_only = fields.Boolean(
+        'Read only (never writes to the customer)',
+        help='The assistant only reads WhatsApp chats and opens tickets with the right type and team. It sends '
+             'nothing: no acknowledgement, no replies, no status updates, reminders or confirmation questions. '
+             'Replies written by the support team in the ticket are still sent.')
     status_updates = fields.Boolean('Send status updates', default=True)
     reminder_hours = fields.Integer('Remind the customer after (hours)', default=24,
                                     help='While the ticket is in a "waiting for the customer" stage.')

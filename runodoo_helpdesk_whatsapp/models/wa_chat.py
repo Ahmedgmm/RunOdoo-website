@@ -147,7 +147,7 @@ class WaChat(models.Model):
                 _logger.warning('Helpdesk WA AI (classify, chat %s) failed: %s', self.id, e)
                 self.ai_last_error = str(e)[:200]
         if data and not data.get('is_support'):
-            if (data.get('reply') or '').strip():
+            if (data.get('reply') or '').strip() and not agent.read_only:
                 self._wa_send(data['reply'].strip(), author=agent._get_partner(), raise_error=False)
             self.write({'ai_last_decision': 'not_support'})
             return self.env['runodoo.helpdesk.ticket']

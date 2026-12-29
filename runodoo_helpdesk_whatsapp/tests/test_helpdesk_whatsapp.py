@@ -367,3 +367,29 @@ class TestCompatProvider(TransactionCase):
         self.agent.provider = 'anthropic'
         self.agent.api_key = False
         self.assertFalse(self.agent._can_use_ai())  # Claude key, not the OpenAI-compatible one
+
+
+class TestReadOnly(HelpdeskWaCase):
+
+    def test_read_only_opens_ticket_and_stays_silent(self):
+        self.agent.read_only = True
+        chat, ticket = self._support_ticket()
+        self.assertEqual((ticket.team_id, ticket.ticket_type_id), (self.t_down.team_id, self.t_down))
+        self.assertFalse(self._texts())  # no acknowledgement
+        # greeting: no reply
+        self.ai_answers.append({'is_support': False, 'ticket_type': 'other', 'priority': '0', 'subject': '',
+                                'summary': '', 'reply': 'Hello!'})
+        self._incoming('Hi', number='201002222222')
+        self._cron()
+        self.assertFalse(self._texts())
+        # stage changes and reminders: nothing sent, no AI call
+        calls = len(self.ai_calls)
+        ticket.stage_id = self.s_solved
+        self._cron()
+        self.assertFalse(self._texts())
+        self.assertEqual(len(self.ai_calls), calls)
+        self.assertFalse(ticket.wa_update_pending)
+        # the support team's own replies still go out
+        ticket.with_user(self.support).message_post(body='Fixed, please check', message_type='comment',
+                                                    subtype_xmlid='mail.mt_comment')
+        self.assertEqual(self._texts(), ['Fixed, please check'])
